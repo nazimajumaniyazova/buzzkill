@@ -16,6 +16,7 @@ import { AnnouncerProvider, createAnnouncer } from './announcer';
 import { type AchievementSync, createAchievementSync } from './backend/achievement-sync';
 import { type Backend, createBackend } from './backend/client';
 import { backendConfig } from './backend/config';
+import { gitHubBackOf, type GitHubReturn } from './backend/player';
 import type { StoredReplay } from './backend/replays';
 import { type RunQueue, submissionBody } from './backend/run-queue';
 import { createRunUploads } from './backend/run-uploads';
@@ -267,9 +268,31 @@ export function App({
   analytics: givenAnalytics,
   achievementSync: givenAchievementSync,
 }: AppProps): JSX.Element {
-  // The page opens where its address says: the replay of a run at its link (#219).
-  const [ownStore] = useState(() => createAppStore(initialStateFor(window.location.pathname)));
+  // GitHub's way back (#217), read once from the address the page opened at.
+  const [gitHubBack] = useState(() => gitHubBackOf(window.location.search));
+  // The page opens where its address says: the replay of a run at its link (#219), or the boards
+  // when GitHub sent the player back, where they went from.
+  const [ownStore] = useState(() =>
+    createAppStore(
+      gitHubBack === null
+        ? initialStateFor(window.location.pathname)
+        : { name: 'menu', panel: 'boards' },
+    ),
+  );
   const [backend] = useState(() => (givenBackend === undefined ? browserBackend() : givenBackend));
+  const [gitHubReturn, setGitHubReturn] = useState<GitHubReturn | null>(() => {
+    if (gitHubBack === null) {
+      return null;
+    }
+    if (gitHubBack.code !== null) {
+      // Without a backend, a code cannot be exchanged: the build changed under the player.
+      return { mode: gitHubBack.mode, outcome: backend === null ? 'failed' : 'pending' };
+    }
+    return {
+      mode: gitHubBack.mode,
+      outcome: gitHubBack.errorCode === 'identity_already_exists' ? 'taken' : 'failed',
+    };
+  });
   const [runQueue] = useState(() =>
     givenRunQueue === undefined ? browserRunQueue(backend) : givenRunQueue,
   );
@@ -352,6 +375,41 @@ export function App({
   useEffect(() => {
     syncAchievements();
   }, [syncAchievements]);
+
+  // GitHub's way back (#217): its parameters leave the address at once, and its code, which works
+  // once, is exchanged once for the session. The player GitHub brought back may be another one, as
+  // on a second device, so what needs a player goes again.
+  const exchanged = useRef(false);
+  useEffect(() => {
+    if (gitHubBack === null || exchanged.current) {
+      return;
+    }
+    exchanged.current = true;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${gitHubBack.rest}`,
+    );
+    const { mode, code } = gitHubBack;
+    if (code === null || backend === null) {
+      return;
+    }
+    backend.player.finishGitHub(code).then(
+      (result) => {
+        setGitHubReturn({ mode, outcome: result.ok ? 'done' : 'failed' });
+        if (result.ok) {
+          syncAchievements();
+          if (runQueue !== null) {
+            sendWaitingRuns(runQueue, uploadNews, 'waiting', syncAchievements);
+          }
+        }
+      },
+      (error: unknown) => {
+        reportError(error, { source: 'shell' });
+        setGitHubReturn({ mode, outcome: 'failed' });
+      },
+    );
+  }, [gitHubBack, backend, runQueue, uploadNews, syncAchievements]);
 
   // The theme of the page (#75): the player's setting on the menus, the time of day on screen
   // while a run is there, so the HUD and the dialogs match the sky as the levels change it.
@@ -632,6 +690,7 @@ export function App({
               onWatch={(runId) => {
                 send({ type: 'watchRun', runId });
               }}
+              gitHubReturn={gitHubReturn}
               onBack={back}
             />
           </Suspense>

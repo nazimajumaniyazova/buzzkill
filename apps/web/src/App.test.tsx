@@ -959,6 +959,9 @@ describe('App', () => {
       player: {
         session: () => Promise.resolve({ ok: false, problem: 'signed-out' } as const),
         signIn: vi.fn(),
+        gitHub: () => Promise.resolve({ ok: false, problem: 'signed-out' } as const),
+        gitHubUrl: vi.fn(),
+        finishGitHub: vi.fn(),
       },
     };
     render(<App backend={backend} />);
@@ -973,6 +976,64 @@ describe('App', () => {
 
     click('Back');
     expect(heading('Buzzkill')).toBeInTheDocument();
+  });
+
+  it('finishes the way back from GitHub on the boards, then syncs what needs a player (#217)', async () => {
+    window.history.replaceState(null, '', '/?seed=7&github=link&code=code-1');
+    const finishGitHub = vi.fn((_code: string) =>
+      Promise.resolve({ ok: true, token: 'token-ann', userId: 'ann' } as const),
+    );
+    const backend = {
+      config: { url: 'https://abcdefghijklmnopqrst.supabase.co', key: 'sb_publishable_0123' },
+      client: () => new Promise<never>(() => undefined),
+      player: {
+        session: () => Promise.resolve({ ok: true, token: 'token-ann', userId: 'ann' } as const),
+        signIn: vi.fn(),
+        gitHub: () => new Promise<never>(() => undefined),
+        gitHubUrl: vi.fn(),
+        finishGitHub,
+      },
+    };
+    const sync = vi.fn<AchievementSync>(() => Promise.resolve({ kind: 'failed' }));
+    render(<App backend={backend} runQueue={null} achievementSync={sync} />);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Boards' })).toBeInTheDocument();
+    // The code is used once, and leaves the address at once; the rest of it stays.
+    expect(window.location.search).toBe('?seed=7');
+    expect(
+      await screen.findByText('GitHub is linked: your runs and achievements follow you now.'),
+    ).toBeInTheDocument();
+    expect(finishGitHub).toHaveBeenCalledExactlyOnceWith('code-1');
+    // On load, then as the player GitHub brought back.
+    await waitFor(() => {
+      expect(sync).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('says a GitHub account of another player cannot be linked, without a code to use (#217)', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/?github=link&error=server_error&error_code=identity_already_exists&error_description=Identity+is+already+linked',
+    );
+    const backend = {
+      config: { url: 'https://abcdefghijklmnopqrst.supabase.co', key: 'sb_publishable_0123' },
+      client: () => new Promise<never>(() => undefined),
+      player: {
+        session: () => Promise.resolve({ ok: false, problem: 'signed-out' } as const),
+        signIn: vi.fn(),
+        gitHub: () => new Promise<never>(() => undefined),
+        gitHubUrl: vi.fn(),
+        finishGitHub: vi.fn(),
+      },
+    };
+    render(<App backend={backend} runQueue={null} achievementSync={null} />);
+
+    expect(
+      await screen.findByText(/This GitHub account already belongs to another player\./),
+    ).toHaveAttribute('role', 'alert');
+    expect(backend.player.finishGitHub).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('');
   });
 
   it('has no boards in a build without a backend', () => {

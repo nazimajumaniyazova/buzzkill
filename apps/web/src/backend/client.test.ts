@@ -36,6 +36,8 @@ describe('createBackend', () => {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
+        // GitHub's way back brings a code, which the game exchanges itself (#217).
+        flowType: 'pkce',
       },
     });
   });

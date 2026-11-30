@@ -1,10 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import type { Board, BoardRow, BoardsSource, PersonalBest } from '../backend/boards';
-import { BoardsScreen } from './BoardsScreen';
+import { BoardsScreen, type BoardsScreenProps } from './BoardsScreen';
 
 const ME = '00000000-0000-4000-8000-00000000000a';
 
@@ -36,7 +36,44 @@ const testClient = () =>
 const NO_PROFILE = {
   profile: () => Promise.resolve(null),
   saveNickname: () => Promise.resolve({ ok: false, problem: 'unavailable' } as const),
+  gitHubUrl: () => Promise.resolve({ ok: false, problem: 'offline' } as const),
+  finishGitHub: () => Promise.resolve({ ok: false, problem: 'offline' } as const),
 };
+
+const GITHUB_PAGE = 'https://github.example/authorize';
+
+/** A source whose player is `profile`, and whose way to GitHub answers `url`. */
+function gitHubSource(
+  profile: Awaited<ReturnType<BoardsSource['profile']>>,
+  url: Awaited<ReturnType<BoardsSource['gitHubUrl']>> = { ok: true, url: GITHUB_PAGE },
+) {
+  return {
+    ...NO_PROFILE,
+    board: () => Promise.resolve([row(1, 'Bob')]),
+    personalBest: () => Promise.resolve({ userId: profile?.userId ?? null, best: null }),
+    profile: () => Promise.resolve(profile),
+    gitHubUrl: vi.fn((_mode: 'link' | 'sign-in', _redirectTo: string) => Promise.resolve(url)),
+  };
+}
+
+function renderGitHub(
+  source: ReturnType<typeof gitHubSource>,
+  gitHubReturn: BoardsScreenProps['gitHubReturn'] = null,
+) {
+  const goTo = vi.fn();
+  const view = render(
+    <BoardsScreen
+      source={source}
+      today="2026-11-24"
+      difficulty="normal"
+      gitHubReturn={gitHubReturn}
+      goTo={goTo}
+      onBack={vi.fn()}
+      queryClient={testClient()}
+    />,
+  );
+  return { ...view, goTo };
+}
 
 function renderScreen(
   source: Omit<BoardsSource, keyof typeof NO_PROFILE> & Partial<BoardsSource>,
@@ -93,7 +130,7 @@ describe('BoardsScreen', () => {
     const { container } = renderScreen({
       board,
       personalBest: () => Promise.resolve({ userId: ME, best: null }),
-      profile: () => Promise.resolve({ userId: ME, nickname }),
+      profile: () => Promise.resolve({ userId: ME, nickname, gitHub: { linked: false } }),
       saveNickname,
     });
 
@@ -113,6 +150,92 @@ describe('BoardsScreen', () => {
     // The boards read again, with the new name.
     expect(await screen.findByText('Ann (you)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Change the nickname' })).toBeInTheDocument();
+  });
+
+  it('offers an anonymous player to link GitHub, and goes to GitHub to do it (#217)', async () => {
+    const source = gitHubSource({ userId: ME, nickname: 'Ann', gitHub: { linked: false } });
+    const { container, goTo } = renderGitHub(source);
+
+    expect(
+      await screen.findByText('Link GitHub to keep your runs and achievements on every device.'),
+    ).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+    fireEvent.click(screen.getByRole('button', { name: 'Link GitHub' }));
+
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalledExactlyOnceWith(GITHUB_PAGE);
+    });
+    expect(source.gitHubUrl).toHaveBeenCalledExactlyOnceWith(
+      'link',
+      `${window.location.origin}/?github=link`,
+    );
+  });
+
+  it('offers a browser without a player to sign in with GitHub, as on a second device', async () => {
+    const source = gitHubSource(null);
+    const { goTo } = renderGitHub(source);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in with GitHub' }));
+
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalledExactlyOnceWith(GITHUB_PAGE);
+    });
+    expect(source.gitHubUrl).toHaveBeenCalledWith(
+      'sign-in',
+      `${window.location.origin}/?github=sign-in`,
+    );
+  });
+
+  it('says which GitHub account a player is linked to, and offers nothing more', async () => {
+    renderGitHub(
+      gitHubSource({ userId: ME, nickname: 'Ann', gitHub: { linked: true, name: 'ann-dev' } }),
+    );
+
+    expect(await screen.findByText('Linked to GitHub as ann-dev.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull();
+  });
+
+  it('says when GitHub cannot be reached, and stays on the boards', async () => {
+    const source = gitHubSource(
+      { userId: ME, nickname: null, gitHub: { linked: false } },
+      { ok: false, problem: 'offline' },
+    );
+    const { goTo } = renderGitHub(source);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Link GitHub' }));
+
+    expect(
+      await screen.findByText('GitHub cannot be reached right now. Try again later.'),
+    ).toHaveAttribute('role', 'alert');
+    expect(goTo).not.toHaveBeenCalled();
+  });
+
+  it('tells what came of the way back from GitHub, and offers to sign in when it is taken', async () => {
+    const view = renderGitHub(
+      gitHubSource({ userId: ME, nickname: null, gitHub: { linked: true, name: 'ann-dev' } }),
+      { mode: 'link', outcome: 'done' },
+    );
+    expect(
+      await screen.findByText('GitHub is linked: your runs and achievements follow you now.'),
+    ).toHaveAttribute('role', 'status');
+    view.unmount();
+
+    const source = gitHubSource({ userId: ME, nickname: null, gitHub: { linked: false } });
+    const { goTo } = renderGitHub(source, { mode: 'link', outcome: 'taken' });
+    expect(
+      await screen.findByText(
+        'This GitHub account already belongs to another player. Sign in with it instead: the runs this browser sent so far stay with its anonymous player.',
+      ),
+    ).toHaveAttribute('role', 'alert');
+    // The notice comes at once; the button, once the profile is read.
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in with GitHub' }));
+    await waitFor(() => {
+      expect(goTo).toHaveBeenCalledOnce();
+    });
+    expect(source.gitHubUrl).toHaveBeenCalledWith(
+      'sign-in',
+      `${window.location.origin}/?github=sign-in`,
+    );
   });
 
   it('offers no nickname to a player who never sent a run', async () => {

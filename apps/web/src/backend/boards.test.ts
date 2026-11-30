@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { boardsSourceOf, fetchBoard, fetchPersonalBest } from './boards';
 import type { Database } from './database.gen';
+import type { GitHubMode, Player } from './player';
 
 const URL_ROOT = 'https://abcdefghijklmnopqrst.supabase.co';
 
@@ -130,16 +131,43 @@ describe('fetchPersonalBest', () => {
   });
 });
 
+type SessionAnswer = Awaited<ReturnType<Player['session']>>;
+
+/**
+ * A player whose session is `session`, linked to GitHub as `login` when one is given (#217). Its
+ * way to GitHub answers with the address of GitHub's page.
+ */
+function playerWith(session: SessionAnswer, login: string | null = null, signIn = vi.fn()) {
+  return {
+    session: () => Promise.resolve(session),
+    signIn,
+    gitHub: () =>
+      Promise.resolve(
+        session.ok
+          ? {
+              ok: true as const,
+              userId: session.userId,
+              link:
+                login === null
+                  ? { linked: false as const }
+                  : { linked: true as const, name: login },
+            }
+          : session,
+      ),
+    gitHubUrl: vi.fn((_mode: GitHubMode, _redirectTo: string) =>
+      Promise.resolve({ ok: true as const, url: 'https://github.example/authorize' }),
+    ),
+    finishGitHub: vi.fn((_code: string) => Promise.resolve(session)),
+  } satisfies Player;
+}
+
 describe('boardsSourceOf', () => {
   it('reads the boards and the record of the player this browser already has', async () => {
     const { client, asked } = clientAnswering(() => json([{ ...ROW, speed: 100 }]));
     const signIn = vi.fn();
     const source = boardsSourceOf({
       client: () => Promise.resolve(client),
-      player: {
-        session: () => Promise.resolve({ ok: true, token: 'token-1', userId: ROW.user_id }),
-        signIn,
-      },
+      player: playerWith({ ok: true, token: 'token-1', userId: ROW.user_id }, null, signIn),
     });
 
     await expect(source.board({ mode: 'classic', difficulty: 'easy' })).resolves.toHaveLength(1);
@@ -156,21 +184,19 @@ describe('boardsSourceOf', () => {
     const signIn = vi.fn();
     const source = boardsSourceOf({
       client: () => Promise.resolve(client),
-      player: {
-        session: () => Promise.resolve({ ok: true, token: 'token-1', userId: ROW.user_id }),
-        signIn,
-      },
+      player: playerWith({ ok: true, token: 'token-1', userId: ROW.user_id }, null, signIn),
     });
-    await expect(source.profile()).resolves.toEqual({ userId: ROW.user_id, nickname: 'Ann' });
+    await expect(source.profile()).resolves.toEqual({
+      userId: ROW.user_id,
+      nickname: 'Ann',
+      gitHub: { linked: false },
+    });
     expect(asked().map((url) => url.pathname)).toEqual(['/rest/v1/profiles']);
 
     const signedOut = clientAnswering(() => json([]));
     const nobody = boardsSourceOf({
       client: () => Promise.resolve(signedOut.client),
-      player: {
-        session: () => Promise.resolve({ ok: false, problem: 'signed-out' }),
-        signIn,
-      },
+      player: playerWith({ ok: false, problem: 'signed-out' }, null, signIn),
     });
     await expect(nobody.profile()).resolves.toBeNull();
     // A nickname needs a player, and picking one never makes one: runs do (#217).
@@ -182,14 +208,34 @@ describe('boardsSourceOf', () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
+  it('knows a player linked to GitHub, and passes the way to GitHub and back on (#217)', async () => {
+    const { client } = clientAnswering(() => json([{ nickname: 'Ann' }]));
+    const player = playerWith({ ok: true, token: 'token-1', userId: ROW.user_id }, 'ann-dev');
+    const source = boardsSourceOf({ client: () => Promise.resolve(client), player });
+
+    await expect(source.profile()).resolves.toEqual({
+      userId: ROW.user_id,
+      nickname: 'Ann',
+      gitHub: { linked: true, name: 'ann-dev' },
+    });
+    await expect(source.gitHubUrl('link', 'https://game.test/?github=link')).resolves.toEqual({
+      ok: true,
+      url: 'https://github.example/authorize',
+    });
+    expect(player.gitHubUrl).toHaveBeenCalledExactlyOnceWith(
+      'link',
+      'https://game.test/?github=link',
+    );
+    await expect(source.finishGitHub('code-1')).resolves.toMatchObject({ ok: true });
+    expect(player.finishGitHub).toHaveBeenCalledExactlyOnceWith('code-1');
+    expect(player.signIn).not.toHaveBeenCalled();
+  });
+
   it('has no record without a session, and asks the backend nothing for it', async () => {
     const { client, asked } = clientAnswering(() => json([]));
     const source = boardsSourceOf({
       client: () => Promise.resolve(client),
-      player: {
-        session: () => Promise.resolve({ ok: false, problem: 'signed-out' }),
-        signIn: vi.fn(),
-      },
+      player: playerWith({ ok: false, problem: 'signed-out' }),
     });
 
     await expect(source.personalBest({ mode: 'daily', day: '2026-11-24' })).resolves.toEqual({
@@ -203,10 +249,7 @@ describe('boardsSourceOf', () => {
     const { client } = clientAnswering(() => json([]));
     const source = boardsSourceOf({
       client: () => Promise.resolve(client),
-      player: {
-        session: () => Promise.resolve({ ok: false, problem: 'offline' }),
-        signIn: vi.fn(),
-      },
+      player: playerWith({ ok: false, problem: 'offline' }),
     });
 
     await expect(source.personalBest({ mode: 'daily', day: '2026-11-24' })).rejects.toThrow();

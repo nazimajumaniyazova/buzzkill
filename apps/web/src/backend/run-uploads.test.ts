@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Backend } from './client';
 import { PENDING_RUNS_KEY } from './run-queue';
 import { createRunUploads } from './run-uploads';
 
@@ -20,12 +19,10 @@ function memoryStorage() {
 
 const backend = {
   config: { url: 'https://abcdefghijklmnopqrst.supabase.co', key: 'sb_publishable_0123' },
-  client: () => Promise.reject(new Error('the uploads only need the player')),
   player: {
-    session: () => Promise.resolve({ ok: true, token: 'token-1', userId: 'user-1' }),
     signIn: () => Promise.resolve({ ok: true, token: 'token-1', userId: 'user-1' }),
   },
-} satisfies Backend;
+} satisfies NonNullable<Parameters<typeof createRunUploads>[0]['backend']>;
 
 describe('createRunUploads', () => {
   it('is off in a build without a backend', () => {

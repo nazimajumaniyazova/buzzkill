@@ -25,7 +25,8 @@ export interface Backend {
  * chunk; dependency-cruiser rejects a static import of it.
  *
  * The session lives in `localStorage` under its own key and refreshes itself. A session in the
- * URL is not read on its own: linking GitHub (#217) will exchange its code explicitly.
+ * URL is not read on its own: GitHub's way back (#217) brings a code, by the PKCE flow, which the
+ * shell exchanges explicitly, so no other address of the game ever signs anyone in.
  */
 export function createBackend(
   { url, key }: BackendConfig,
@@ -42,6 +43,7 @@ export function createBackend(
             persistSession: true,
             autoRefreshToken: true,
             detectSessionInUrl: false,
+            flowType: 'pkce',
           },
         }),
       (error: unknown) => {
