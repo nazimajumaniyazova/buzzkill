@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.45.0...v0.45.1) (2026-11-30)
+
+
+### Bug fixes
+
+* **backend:** grant the API roles their rights in the migrations ([#273](https://github.com/nazimajumaniyazova/buzzkill/issues/273)) ([cc4f331](https://github.com/nazimajumaniyazova/buzzkill/commit/cc4f3311b768250fe5d4bea453206711bb70e5db)), closes [#214](https://github.com/nazimajumaniyazova/buzzkill/issues/214)
+
 ## [0.45.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.44.0...v0.45.0) (2026-11-26)
 
 
