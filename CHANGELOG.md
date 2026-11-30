@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.45.1...v0.46.0) (2026-11-30)
+
+
+### Features
+
+* **web:** link a player to GitHub, or sign in with it on another device ([#275](https://github.com/nazimajumaniyazova/buzzkill/issues/275)) ([21aa756](https://github.com/nazimajumaniyazova/buzzkill/commit/21aa756e82e619b72092b5852abab8c9af45c169)), closes [#217](https://github.com/nazimajumaniyazova/buzzkill/issues/217)
+
 ## [0.45.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.45.0...v0.45.1) (2026-11-30)
 
 
