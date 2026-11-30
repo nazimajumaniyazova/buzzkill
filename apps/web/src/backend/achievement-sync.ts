@@ -4,6 +4,7 @@ import * as z from 'zod/mini';
 import { type AccountAchievement, mergeAchievements } from '../state/achievements/merge';
 import type { DeviceAchievements } from '../state/achievements/progress';
 import type { Backend } from './client';
+import type { Player } from './player';
 
 /**
  * What a sync did:
@@ -56,9 +57,10 @@ function readable(rows: unknown): AccountAchievement[] {
  * It asks for the session the browser has and never starts one, so it is safe on load: only
  * sending a run makes a player (#217).
  */
-export function createAchievementSync(
-  backend: Pick<Backend, 'client' | 'player'>,
-): AchievementSync {
+export function createAchievementSync(backend: {
+  readonly client: Backend['client'];
+  readonly player: Pick<Player, 'session'>;
+}): AchievementSync {
   return async (device) => {
     try {
       const session = await backend.player.session();

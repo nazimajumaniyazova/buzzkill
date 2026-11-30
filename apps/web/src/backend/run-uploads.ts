@@ -1,5 +1,6 @@
 import type { SettingsStorage } from '../state/settings/storage';
 import type { Backend } from './client';
+import type { Player } from './player';
 import { createRunQueue, PENDING_RUNS_KEY, type RunQueue } from './run-queue';
 import { createSendRun } from './send-run';
 
@@ -10,7 +11,10 @@ interface Locks {
 
 interface RunUploadsOptions {
   /** The backend of the build, shared with the boards, or `null` in a build without one. */
-  readonly backend: Pick<Backend, 'config' | 'player'> | null;
+  readonly backend: {
+    readonly config: Backend['config'];
+    readonly player: Pick<Player, 'signIn'>;
+  } | null;
   readonly storage: SettingsStorage | null;
   readonly fetch: Parameters<typeof createSendRun>[0]['fetch'];
   /** `navigator.locks`, which older browsers lack. */

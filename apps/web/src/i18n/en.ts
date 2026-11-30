@@ -375,6 +375,23 @@ function english(format: Format) {
           other: `The server could not confirm ${format.number(count)} runs, so they are not on the boards.`,
         }),
     },
+    gitHub: {
+      link: 'Link GitHub',
+      signIn: 'Sign in with GitHub',
+      linkWhy: 'Link GitHub to keep your runs and achievements on every device.',
+      signInWhy:
+        'Played on another device? Sign in with GitHub to bring your runs and achievements here.',
+      linked: (name: string | null) =>
+        name === null ? 'Linked to GitHub.' : `Linked to GitHub as ${name}.`,
+      pending: 'Finishing with GitHub…',
+      linkedNow: 'GitHub is linked: your runs and achievements follow you now.',
+      signedInNow: 'Signed in with GitHub.',
+      taken:
+        'This GitHub account already belongs to another player. Sign in with it instead: the runs this browser sent so far stay with its anonymous player.',
+      failed: 'GitHub could not finish. Try again later.',
+      unreachable: 'GitHub cannot be reached right now. Try again later.',
+      unavailable: 'Signing in with GitHub is not available right now.',
+    },
     nickname: {
       title: 'Your nickname',
       description: 'Other players see it next to your scores.',

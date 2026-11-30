@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tan
 import { type JSX, useId, useState } from 'react';
 
 import { type Board, BOARD_SIZE, type BoardRow, type BoardsSource } from '../backend/boards';
+import type { GitHubMode, GitHubReturn } from '../backend/player';
 import { rowsWithWaiting, sameBoard, type WaitingRun } from '../backend/waiting-runs';
 import { noonOf } from '../i18n/format';
 import { useI18n } from '../i18n/i18n';
@@ -14,6 +15,10 @@ const DIFFICULTIES = ['easy', 'normal', 'hard'] as const satisfies readonly Diff
 type BoardTab = Difficulty | 'today';
 
 const NONE_WAITING: readonly WaitingRun[] = [];
+
+const leaveFor = (url: string): void => {
+  window.location.assign(url);
+};
 
 export interface BoardsScreenProps {
   /** Where the boards come from: the backend, or a fake in a test. */
@@ -26,6 +31,10 @@ export interface BoardsScreenProps {
   readonly waiting?: readonly WaitingRun[];
   /** Opens the replay of a run (#219); without it, the boards offer none. */
   readonly onWatch?: (runId: string) => void;
+  /** What came of the way back from GitHub, when the page opened from it (#217). */
+  readonly gitHubReturn?: GitHubReturn | null;
+  /** Leaves for GitHub's page; a test watches it instead. */
+  readonly goTo?: (url: string) => void;
   readonly onBack: () => void;
   /** The cache of the boards; the screen makes its own when none is given. */
   readonly queryClient?: QueryClient;
@@ -185,11 +194,17 @@ function BoardPanel({ source, board, caption, waiting, onWatch }: BoardPanelProp
  * has sent a run, has one to pick. A saved nickname makes the boards read again, so the player's
  * rows show it at once.
  */
-function NicknamePanel({ source }: { readonly source: BoardsSource }): JSX.Element | null {
+interface PanelProps {
+  readonly source: BoardsSource;
+  /** The query of the profile, which changes when a way back from GitHub ends. */
+  readonly profileKey: readonly string[];
+}
+
+function NicknamePanel({ source, profileKey }: PanelProps): JSX.Element | null {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [picking, setPicking] = useState(false);
-  const profile = useQuery({ queryKey: ['profile'], queryFn: () => source.profile() });
+  const profile = useQuery({ queryKey: profileKey, queryFn: () => source.profile() });
 
   if (!profile.isSuccess || profile.data === null) {
     return null;
@@ -225,6 +240,93 @@ function NicknamePanel({ source }: { readonly source: BoardsSource }): JSX.Eleme
   );
 }
 
+interface GitHubPanelProps extends PanelProps {
+  readonly gitHubReturn: GitHubReturn | null;
+  readonly goTo: (url: string) => void;
+}
+
+/**
+ * The player's link to GitHub (#217). An anonymous player links it, and keeps their runs and
+ * achievements, since the account stays the same; a browser without a player signs in with it, as
+ * on a second device. GitHub's page is a page of its own: the backend sends the player back to the
+ * game, which says here what came of it. A GitHub account that belongs to another player cannot be
+ * linked, so the player is offered to sign in with it instead.
+ */
+function GitHubPanel({
+  source,
+  profileKey,
+  gitHubReturn,
+  goTo,
+}: GitHubPanelProps): JSX.Element | null {
+  const { t } = useI18n();
+  const [going, setGoing] = useState(false);
+  const [problem, setProblem] = useState<'offline' | 'unavailable' | null>(null);
+  const profile = useQuery({ queryKey: profileKey, queryFn: () => source.profile() });
+
+  const go = (mode: GitHubMode): void => {
+    setGoing(true);
+    setProblem(null);
+    void source.gitHubUrl(mode, `${window.location.origin}/?github=${mode}`).then((result) => {
+      if (result.ok) {
+        goTo(result.url);
+        return;
+      }
+      setProblem(result.problem);
+      setGoing(false);
+    });
+  };
+
+  const outcome = gitHubReturn?.outcome ?? null;
+  let notice: JSX.Element | null = null;
+  if (outcome === 'pending') {
+    notice = <p role="status">{t.gitHub.pending}</p>;
+  } else if (outcome === 'done') {
+    notice = (
+      <p role="status">
+        {gitHubReturn?.mode === 'link' ? t.gitHub.linkedNow : t.gitHub.signedInNow}
+      </p>
+    );
+  } else if (outcome === 'taken' || outcome === 'failed') {
+    notice = <p role="alert">{outcome === 'taken' ? t.gitHub.taken : t.gitHub.failed}</p>;
+  }
+
+  // What came of the way back shows at once, while the profile is read again.
+  if (!profile.isSuccess) {
+    return notice;
+  }
+  const player = profile.data;
+  let action: JSX.Element;
+  if (player?.gitHub.linked === true) {
+    action = <p>{t.gitHub.linked(player.gitHub.name)}</p>;
+  } else {
+    const mode: GitHubMode = player === null || outcome === 'taken' ? 'sign-in' : 'link';
+    action = (
+      <>
+        {outcome !== 'taken' && <p>{mode === 'link' ? t.gitHub.linkWhy : t.gitHub.signInWhy}</p>}
+        <Button
+          variant="secondary"
+          loading={going}
+          onClick={() => {
+            go(mode);
+          }}
+        >
+          {mode === 'link' ? t.gitHub.link : t.gitHub.signIn}
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <Stack gap="sm" align="center">
+      {notice}
+      {action}
+      {problem !== null && (
+        <p role="alert">{problem === 'offline' ? t.gitHub.unreachable : t.gitHub.unavailable}</p>
+      )}
+    </Stack>
+  );
+}
+
 /**
  * The `boards` panel of the menu (#220): the top runs of each difficulty and of today's daily
  * challenge, and the player's own record of each. It downloads as a chunk of its own, with
@@ -236,12 +338,16 @@ export function BoardsScreen({
   difficulty,
   waiting = NONE_WAITING,
   onWatch,
+  gitHubReturn = null,
+  goTo = leaveFor,
   onBack,
   queryClient,
 }: BoardsScreenProps): JSX.Element {
   const titleId = useId();
   const { t } = useI18n();
   const [client] = useState(() => queryClient ?? createBoardsQueryClient());
+  // A way back from GitHub reads the profile again once its code is exchanged.
+  const profileKey = ['profile', gitHubReturn?.outcome ?? 'none'];
 
   const panel = (tab: BoardTab, caption: string): TabItem<BoardTab> => ({
     value: tab,
@@ -275,7 +381,13 @@ export function BoardsScreen({
               panel('today', t.boards.dailyCaption(BOARD_SIZE, noonOf(today))),
             ]}
           />
-          <NicknamePanel source={source} />
+          <NicknamePanel source={source} profileKey={profileKey} />
+          <GitHubPanel
+            source={source}
+            profileKey={profileKey}
+            gitHubReturn={gitHubReturn}
+            goTo={goTo}
+          />
           <Button variant="secondary" onClick={onBack}>
             {t.common.back}
           </Button>

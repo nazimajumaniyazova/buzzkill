@@ -13,6 +13,8 @@ const NO_BACKEND: BoardsSource = {
   personalBest: () => Promise.reject(new Error('this build has no backend')),
   profile: () => Promise.reject(new Error('this build has no backend')),
   saveNickname: () => Promise.resolve({ ok: false, problem: 'offline' }),
+  gitHubUrl: () => Promise.resolve({ ok: false, problem: 'offline' }),
+  finishGitHub: () => Promise.resolve({ ok: false, problem: 'offline' }),
 };
 
 interface BackendBoardsProps extends Omit<BoardsScreenProps, 'source' | 'queryClient' | 'waiting'> {

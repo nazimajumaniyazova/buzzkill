@@ -49,6 +49,7 @@ nosniff
 nvmrc
 panners
 parsererror
+pkce
 PostgREST
 PractRand
 rasterizer

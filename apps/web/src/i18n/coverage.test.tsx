@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AchievementsScreen } from '../AchievementsScreen';
+import type { GitHubReturn } from '../backend/player';
 import { createUploadNews } from '../backend/upload-notices';
 import { BoardsScreen } from '../boards/BoardsScreen';
 import { KEY_SYMBOLS } from '../controls';
@@ -304,7 +305,10 @@ describe('every text on screen comes from the dictionary', () => {
               userId: 'me',
               best: { id: 'a', userId: 'me', score: 950, level: 3, createdAt: '', speed: 75 },
             }),
-          profile: () => Promise.resolve({ userId: 'me', nickname: null }),
+          profile: () =>
+            Promise.resolve({ userId: 'me', nickname: null, gitHub: { linked: false } }),
+          gitHubUrl: vi.fn(),
+          finishGitHub: vi.fn(),
           saveNickname: vi.fn(),
         }}
         today="2026-11-24"
@@ -338,6 +342,38 @@ describe('every text on screen comes from the dictionary', () => {
       );
       expect(screen.getByRole('alert')).toBeInTheDocument();
       expect(foreignText()).toEqual([]);
+    }
+  });
+
+  it('in the link to GitHub, and each way back from it (#217)', async () => {
+    const source = {
+      board: () => Promise.resolve([]),
+      personalBest: () => Promise.resolve({ userId: null, best: null }),
+      profile: () => Promise.resolve(null),
+      saveNickname: vi.fn(),
+      gitHubUrl: vi.fn(),
+      finishGitHub: vi.fn(),
+    };
+    const screenWith = (gitHubReturn: GitHubReturn | null) => (
+      <I18nProvider i18n={marked}>
+        <BoardsScreen
+          source={source}
+          today="2026-11-24"
+          difficulty="normal"
+          gitHubReturn={gitHubReturn}
+          onBack={vi.fn()}
+        />
+      </I18nProvider>
+    );
+    const view = render(screenWith(null));
+    await screen.findByRole('button', { name: '⟦Sign in with GitHub⟧' });
+    expect(foreignText()).toEqual([]);
+
+    for (const outcome of ['pending', 'done', 'taken', 'failed'] as const) {
+      for (const mode of ['link', 'sign-in'] as const) {
+        view.rerender(screenWith({ mode, outcome }));
+        expect(foreignText()).toEqual([]);
+      }
     }
   });
 

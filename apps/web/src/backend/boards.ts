@@ -5,6 +5,7 @@ import * as z from 'zod/mini';
 import type { Backend } from './client';
 import type { Database } from './database.gen';
 import type { NicknameSaved } from './nickname';
+import type { Player } from './player';
 import { fetchNickname, saveNickname } from './profile';
 
 /** How many runs a board shows. */
@@ -139,11 +140,14 @@ interface PersonalRecord {
   readonly best: PersonalBest | null;
 }
 
-/** The player of this browser and the nickname the boards show for them (#217). */
+/** The player of this browser, the nickname the boards show, and their link to GitHub (#217). */
 interface PlayerProfile {
   readonly userId: string;
   readonly nickname: string | null;
+  readonly gitHub: GitHubLink;
 }
+
+type GitHubLink = Extract<Awaited<ReturnType<Player['gitHub']>>, { ok: true }>['link'];
 
 /** What the boards screen reads, as promises a query can wait for; a failure rejects. */
 export interface BoardsSource {
@@ -153,6 +157,10 @@ export interface BoardsSource {
   profile(): Promise<PlayerProfile | null>;
   /** Saves the player's nickname; a browser without a player cannot. Never rejects. */
   saveNickname(nickname: string): Promise<NicknameSaved>;
+  /** The address of GitHub's page to link the player or sign in, back at `redirectTo`. */
+  gitHubUrl: Player['gitHubUrl'];
+  /** The session for the code GitHub's way back brought. */
+  finishGitHub: Player['finishGitHub'];
 }
 
 /**
@@ -176,16 +184,18 @@ export function boardsSourceOf(backend: Pick<Backend, 'client' | 'player'>): Boa
       return { userId: session.userId, best };
     },
     profile: async () => {
-      const session = await backend.player.session();
-      if (!session.ok) {
-        if (session.problem === 'signed-out') {
+      const player = await backend.player.gitHub();
+      if (!player.ok) {
+        if (player.problem === 'signed-out') {
           return null;
         }
-        throw new Error(`the player could not be read: ${session.problem}`);
+        throw new Error(`the player could not be read: ${player.problem}`);
       }
-      const nickname = await fetchNickname(await backend.client(), session.userId);
-      return { userId: session.userId, nickname };
+      const nickname = await fetchNickname(await backend.client(), player.userId);
+      return { userId: player.userId, nickname, gitHub: player.link };
     },
+    gitHubUrl: (mode, redirectTo) => backend.player.gitHubUrl(mode, redirectTo),
+    finishGitHub: (code) => backend.player.finishGitHub(code),
     saveNickname: async (nickname) => {
       try {
         const session = await backend.player.session();

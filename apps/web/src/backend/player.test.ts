@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 
-import { createPlayer, type PlayerAuth } from './player';
+import { createPlayer, gitHubBackOf, type PlayerAuth } from './player';
 
 type Answer = Awaited<ReturnType<PlayerAuth['getSession']>>;
 
@@ -13,13 +13,40 @@ const failed = (status?: number): Answer => ({
   error: status === undefined ? {} : { status },
 });
 
+type OAuthAnswer = Awaited<ReturnType<PlayerAuth['linkIdentity']>>;
+
+const GITHUB_URL = 'https://ejdzucsnddjlnykpoyis.supabase.co/auth/v1/authorize?provider=github';
+const toGitHub: OAuthAnswer = { data: { url: GITHUB_URL }, error: null };
+
 /** An auth whose session is `current`, and whose anonymous sign-in answers `anonymous`. */
 function fakeAuth(current: Answer, anonymous: Answer = signedIn('new')) {
   return {
     getSession: vi.fn(() => Promise.resolve(current)),
     signInAnonymously: vi.fn(() => Promise.resolve(anonymous)),
+    linkIdentity: vi.fn((_credentials: Parameters<PlayerAuth['linkIdentity']>[0]) =>
+      Promise.resolve(toGitHub),
+    ),
+    signInWithOAuth: vi.fn((_credentials: Parameters<PlayerAuth['signInWithOAuth']>[0]) =>
+      Promise.resolve(toGitHub),
+    ),
+    exchangeCodeForSession: vi.fn((_code: string) => Promise.resolve(signedIn('mike'))),
   } satisfies PlayerAuth;
 }
+
+/** A session of `id`, anonymous or linked to the GitHub account `login`. */
+const sessionOf = (id: string, login: string | null): Answer => ({
+  data: {
+    session: {
+      access_token: `token-${id}`,
+      user: {
+        id,
+        identities:
+          login === null ? [] : [{ provider: 'github', identity_data: { user_name: login } }],
+      },
+    },
+  },
+  error: null,
+});
 
 describe('createPlayer', () => {
   it('loads nothing and signs no one in until it is asked', () => {
@@ -82,12 +109,104 @@ describe('createPlayer', () => {
     expect(await player.signIn()).toEqual({ ok: false, problem: 'offline' });
     expect(await player.signIn()).toEqual({ ok: true, token: 'token-mike', userId: 'mike' });
 
+    const fails = () => Promise.reject(new TypeError('Failed to fetch'));
     const throwing = createPlayer(() =>
       Promise.resolve({
-        getSession: () => Promise.reject(new TypeError('Failed to fetch')),
-        signInAnonymously: () => Promise.reject(new TypeError('Failed to fetch')),
+        getSession: fails,
+        signInAnonymously: fails,
+        linkIdentity: fails,
+        signInWithOAuth: fails,
+        exchangeCodeForSession: fails,
       }),
     );
     expect(await throwing.session()).toEqual({ ok: false, problem: 'offline' });
+  });
+
+  it('tells an anonymous player from one linked to GitHub, and who has neither (#217)', async () => {
+    const gitHubOf = (answer: Answer) =>
+      createPlayer(() => Promise.resolve(fakeAuth(answer))).gitHub();
+
+    expect(await gitHubOf(sessionOf('ann', null))).toEqual({
+      ok: true,
+      userId: 'ann',
+      link: { linked: false },
+    });
+    expect(await gitHubOf(sessionOf('ann', 'ann-dev'))).toEqual({
+      ok: true,
+      userId: 'ann',
+      link: { linked: true, name: 'ann-dev' },
+    });
+    expect(await gitHubOf(signedOut)).toEqual({ ok: false, problem: 'signed-out' });
+  });
+
+  it('links GitHub to the session it has, or signs in with it, and goes nowhere itself', async () => {
+    const auth = fakeAuth(sessionOf('ann', null));
+    const player = createPlayer(() => Promise.resolve(auth));
+    const back = 'https://buzzkill-five.vercel.app/?auth=github-link';
+
+    expect(await player.gitHubUrl('link', back)).toEqual({ ok: true, url: GITHUB_URL });
+    expect(auth.linkIdentity).toHaveBeenCalledExactlyOnceWith({
+      provider: 'github',
+      options: { redirectTo: back, skipBrowserRedirect: true },
+    });
+
+    expect(await player.gitHubUrl('sign-in', back)).toEqual({ ok: true, url: GITHUB_URL });
+    expect(auth.signInWithOAuth).toHaveBeenCalledExactlyOnceWith({
+      provider: 'github',
+      options: { redirectTo: back, skipBrowserRedirect: true },
+    });
+    // Neither starts an anonymous player on the way.
+    expect(auth.signInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it('says why GitHub cannot be reached, as a sign-in does', async () => {
+    const auth = fakeAuth(sessionOf('ann', null));
+    auth.linkIdentity.mockResolvedValueOnce({ data: { url: null }, error: { status: 422 } });
+    auth.signInWithOAuth.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const player = createPlayer(() => Promise.resolve(auth));
+
+    expect(await player.gitHubUrl('link', 'https://example.test/')).toEqual({
+      ok: false,
+      problem: 'unavailable',
+    });
+    expect(await player.gitHubUrl('sign-in', 'https://example.test/')).toEqual({
+      ok: false,
+      problem: 'offline',
+    });
+  });
+
+  it('finishes the way back from GitHub by exchanging its code for the session', async () => {
+    const auth = fakeAuth(signedOut);
+    const player = createPlayer(() => Promise.resolve(auth));
+
+    expect(await player.finishGitHub('code-1')).toEqual({
+      ok: true,
+      token: 'token-mike',
+      userId: 'mike',
+    });
+    expect(auth.exchangeCodeForSession).toHaveBeenCalledExactlyOnceWith('code-1');
+  });
+});
+
+describe('gitHubBackOf', () => {
+  it('reads the way back from GitHub, its code or its error, and what else the address has', () => {
+    expect(gitHubBackOf('?seed=7&github=link&code=code-1&sb_flow_id=f-1')).toEqual({
+      mode: 'link',
+      code: 'code-1',
+      errorCode: null,
+      rest: '?seed=7',
+    });
+    expect(
+      gitHubBackOf('?github=sign-in&error=access_denied&error_description=The+user+declined'),
+    ).toEqual({ mode: 'sign-in', code: null, errorCode: 'access_denied', rest: '' });
+    expect(
+      gitHubBackOf('?github=link&error=server_error&error_code=identity_already_exists'),
+    ).toEqual({ mode: 'link', code: null, errorCode: 'identity_already_exists', rest: '' });
+  });
+
+  it('is no way back at any other address, a code alone included', () => {
+    for (const search of ['', '?seed=7', '?code=code-1', '?github=other&code=code-1']) {
+      expect(gitHubBackOf(search)).toBeNull();
+    }
   });
 });
