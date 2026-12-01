@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.2](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.1...v0.47.2) (2026-12-01)
+
+
+### Performance
+
+* **web:** draw a frame without objects of its own ([#294](https://github.com/nazimajumaniyazova/buzzkill/issues/294)) ([69e8d30](https://github.com/nazimajumaniyazova/buzzkill/commit/69e8d30287494efcf411de2ece2db86dc0bb4c8e)), closes [#280](https://github.com/nazimajumaniyazova/buzzkill/issues/280)
+
 ## [0.47.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.0...v0.47.1) (2026-12-01)
 
 
