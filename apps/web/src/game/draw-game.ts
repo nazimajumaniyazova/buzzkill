@@ -1,4 +1,4 @@
-import type { Renderer, RenderStats, SpriteAtlas } from '@buzzkill/engine';
+import type { Renderer, RenderStats, SpriteAtlas, SpriteOptions } from '@buzzkill/engine';
 import {
   animationFrame,
   type GameRenderer,
@@ -116,8 +116,19 @@ export function createGameDrawer<TImage>(
   const explosionFrames = RULES.explosion.frames;
   const explosionFrameTicks = RULES.explosion.frameTicks;
   const reducedMotion = options.reducedMotion ?? (() => false);
-  // The layers are drawn at the world's size; one object for every frame.
+  // The options of every sprite, one object of each kind for the whole run, filled before each
+  // draw: the renderer reads them at once and keeps nothing, so a frame allocates none (#280).
+  // The layers are drawn at the world's size.
   const worldSize = { width: renderer.width, height: renderer.height };
+  const box = { width: 0, height: 0 };
+  const scaled = { width: 0, height: 0 };
+  const tinted = { width: 0, height: 0, tint: FLASH.color, tintAmount: 0 };
+  /** `box` at `width` x `height`. */
+  const boxOf = (width: number, height: number): SpriteOptions => {
+    box.width = width;
+    box.height = height;
+    return box;
+  };
   const effects = createParticleEffects({
     enabled: options.particles ?? (() => true),
     reducedMotion,
@@ -157,14 +168,16 @@ export function createGameDrawer<TImage>(
   ): void => {
     const scaledWidth = width * scale.x;
     const scaledHeight = height * scale.y;
+    const spriteOptions = flash > 0 ? tinted : scaled;
+    spriteOptions.width = scaledWidth;
+    spriteOptions.height = scaledHeight;
+    tinted.tintAmount = flash;
     renderer.drawSprite(
       atlas,
       frame,
       x + (width - scaledWidth) / 2,
       y + (height - scaledHeight),
-      flash > 0
-        ? { width: scaledWidth, height: scaledHeight, tint: FLASH.color, tintAmount: flash }
-        : { width: scaledWidth, height: scaledHeight },
+      spriteOptions,
     );
   };
 
@@ -190,7 +203,11 @@ export function createGameDrawer<TImage>(
       effects.advance(time);
       spriteEffects.begin(view);
       const pace = reducedMotion() ? REDUCED_PARALLAX : 1;
-      for (const { layer, atlas } of sprites.backgrounds[view.mode]) {
+      const city = sprites.backgrounds[view.mode];
+      // eslint-disable-next-line @typescript-eslint/prefer-for-of -- no iterator in a frame (#280)
+      for (let index = 0; index < city.length; index += 1) {
+        // In bounds: `index` counts the layers of the city.
+        const { layer, atlas } = city[index] as (typeof city)[number];
         const speed = PARALLAX[layer] * pace;
         if (speed === 0) {
           renderer.drawSprite(atlas, 0, 0, 0, worldSize);
@@ -212,7 +229,6 @@ export function createGameDrawer<TImage>(
         const y = prevY + ((world.y[id] as number) - prevY) * alpha;
         const width = world.width[id] as number;
         const height = world.height[id] as number;
-        const size = { width, height };
 
         switch (world.kind[id] as number) {
           case Kind.player: {
@@ -271,7 +287,7 @@ export function createGameDrawer<TImage>(
               const { atlas, frameTicks } = animation;
               const born = world.bornTick[id] as number;
               const frame = animationFrame(tick, born, atlas.frames.length, frameTicks);
-              renderer.drawSprite(atlas, frame, x, y, size);
+              renderer.drawSprite(atlas, frame, x, y, boxOf(width, height));
             }
             break;
           }
@@ -302,7 +318,7 @@ export function createGameDrawer<TImage>(
             break;
           }
           case Kind.sting: {
-            renderer.drawSprite(sprites.boss.sting, 0, x, y, size);
+            renderer.drawSprite(sprites.boss.sting, 0, x, y, boxOf(width, height));
             break;
           }
           case Kind.explosion: {
@@ -313,7 +329,7 @@ export function createGameDrawer<TImage>(
               explosionFrames,
               explosionFrameTicks,
             );
-            renderer.drawSprite(atlas, frame, x, y, size);
+            renderer.drawSprite(atlas, frame, x, y, boxOf(width, height));
             break;
           }
           default:
