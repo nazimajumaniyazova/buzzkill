@@ -29,10 +29,14 @@ body {
  * A screen fades in as it enters (#160); the one before it leaves at once. It does not move: a
  * screen is as tall as the window, and a shift would make the page scrollable while it lasts,
  * which on a touch screen leaves the run scrolled. Reduced motion sets the duration to zero.
+ *
+ * It starts just above zero opacity: a paint at zero is no content to Chromium, which then reports
+ * neither the First nor the Largest Contentful Paint of the page (#291). The difference is not to
+ * be seen; the paints count from the first frame of the fade, 200 ms before it ends.
  */
 @keyframes screen-enter {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 
