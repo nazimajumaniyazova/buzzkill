@@ -136,6 +136,9 @@ const MAX_FRAME_TICKS = 4;
  */
 const CAPACITY = { back: 384, front: 256 } as const;
 
+/** The particles both layers hold at most, together: the pools the debug overlay shows (#278). */
+export const PARTICLE_CAPACITY = CAPACITY.back + CAPACITY.front;
+
 /** A puff's arms are this share of its size across: two of them make a soft round shape. */
 const PUFF_WAIST = 0.6;
 
@@ -162,6 +165,8 @@ export interface ParticleEffects {
   drawBack(canvas: ParticleCanvas): void;
   /** Draws the particles in front of them: sparks and debris. */
   drawFront(canvas: ParticleCanvas): void;
+  /** The particles alive in both layers, of `PARTICLE_CAPACITY`. */
+  alive(): number;
 }
 
 /** Creates the particles of one run, with both layers made up front. */
@@ -229,6 +234,9 @@ export function createParticleEffects(options: ParticleEffectsOptions): Particle
     },
     drawFront(canvas) {
       draw(front, canvas);
+    },
+    alive() {
+      return back.count + front.count;
     },
   };
 }

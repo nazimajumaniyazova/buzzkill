@@ -608,3 +608,40 @@ describe('hit-stop', () => {
     expect(hitAndHold({ reducedMotion: () => true })).toBe(3);
   });
 });
+
+describe('the debug overlay (#278)', () => {
+  let sim: Simulation;
+
+  beforeEach(() => {
+    sim = createSimulation({ seed: 1, heroId: 'female', mode: 'day' });
+  });
+
+  it('lets an overlay draw over the world before the frame ends, then hear what it drew', () => {
+    const { renderer, calls } = createFakeRenderer();
+    const drawn: unknown[] = [];
+    const overlay = {
+      draw(view: { readonly tick: number }, alpha: number) {
+        calls.push(['overlay', view.tick, alpha]);
+      },
+      drawn(stats: unknown, particles: number) {
+        drawn.push([stats, particles]);
+      },
+    };
+
+    createGameDrawer(renderer, SPRITES, { overlay: () => overlay }).render(sim.state, 0.5);
+
+    expect(calls.at(-2)).toEqual(['overlay', sim.state.tick, 0.5]);
+    expect(calls.at(-1)).toEqual(['endFrame']);
+    expect(drawn).toEqual([[{ sprites: 0, culled: 0 }, 0]]);
+  });
+
+  it('draws the same frame as without one while the overlay has not loaded yet', () => {
+    const plain = createFakeRenderer();
+    const waiting = createFakeRenderer();
+
+    createGameDrawer(plain.renderer, SPRITES).render(sim.state, 0);
+    createGameDrawer(waiting.renderer, SPRITES, { overlay: () => null }).render(sim.state, 0);
+
+    expect(waiting.calls).toEqual(plain.calls);
+  });
+});

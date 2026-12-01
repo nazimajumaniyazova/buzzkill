@@ -1,7 +1,8 @@
-import type { Renderer, SpriteAtlas } from '@buzzkill/engine';
+import type { Renderer, RenderStats, SpriteAtlas } from '@buzzkill/engine';
 import {
   animationFrame,
   type GameRenderer,
+  type GameView,
   isBossEnraged,
   Kind,
   parallaxOffset,
@@ -64,6 +65,19 @@ export interface GameDrawerOptions {
   readonly now?: () => number;
   /** Seeds the particles' and the shake's own randomness, never the simulation's. Defaults to 1. */
   readonly seed?: number;
+  /**
+   * The debug overlay of `?debug=1` (#278), read every frame: `null` until it loads. Without the
+   * option, a frame does nothing for it.
+   */
+  readonly overlay?: () => FrameOverlay | null;
+}
+
+/** What draws over a frame of the run and hears what the frame drew: the debug overlay (#278). */
+export interface FrameOverlay {
+  /** Draws over the world, under the frame's camera, before the frame ends. */
+  draw(view: GameView, alpha: number): void;
+  /** Hears what the frame drew once it ended: its sprites, and the particles alive. */
+  drawn(stats: RenderStats, particles: number): void;
 }
 
 /**
@@ -124,6 +138,7 @@ export function createGameDrawer<TImage>(
     reducedMotion,
     now: options.now ?? (() => performance.now()),
   });
+  const overlayOf = options.overlay;
   let lastTick: number | undefined;
 
   /**
@@ -306,7 +321,14 @@ export function createGameDrawer<TImage>(
         }
       }
       effects.drawFront(renderer);
-      renderer.endFrame();
+      if (overlayOf === undefined) {
+        renderer.endFrame();
+      } else {
+        const overlay = overlayOf();
+        overlay?.draw(view, alpha);
+        const stats = renderer.endFrame();
+        overlay?.drawn(stats, effects.alive());
+      }
       hitStop.drawn();
     },
   };

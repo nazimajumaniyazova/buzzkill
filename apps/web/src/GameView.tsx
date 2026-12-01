@@ -22,11 +22,14 @@ import { type JSX, useEffect, useRef, useState } from 'react';
 import type { Analytics } from './analytics/analytics';
 import { followRunAnalytics } from './analytics/run-analytics';
 import { useAnnounce } from './announcer';
+import { reportError } from './errors/report-error';
 import { announceRun } from './game/announce-run';
+import { debugRequested, startDebugSession } from './game/debug/debug-session';
 import { createGameDrawer } from './game/draw-game';
 import { createGameAudio, SOUND_SEED } from './game/game-audio';
 import { browserGamepads, canRumble, createHaptics, findVibrator } from './game/haptics';
 import { pacedHost } from './game/paced-host';
+import { PARTICLE_CAPACITY } from './game/particles';
 import { attachRunCanvas, catchingHost } from './game/run-canvas';
 import { GAME_VERSION } from './game/run-options';
 import { GameHud } from './GameHud';
@@ -117,6 +120,9 @@ export function GameView({
   const { t } = useI18n();
   const announce = useAnnounce();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The debug overlay (#278), asked for by the address the page opened at.
+  const [debug] = useState(() => debugRequested(window.location.search));
+  const debugPanelRef = useRef<HTMLPreElement>(null);
   const [game, setGame] = useState<Game | null>(null);
   const [input, setInput] = useState<ActionInput<GameAction> | null>(null);
   const [suggestLandscape, setSuggestLandscape] = useState(false);
@@ -185,9 +191,38 @@ export function GameView({
         },
       };
 
+      // The overlay of ?debug=1 (#278) loads on its own; without it, nothing is measured.
+      const session = debug
+        ? startDebugSession({
+            canvas: renderer,
+            panel: debugPanelRef.current,
+            particleCapacity: PARTICLE_CAPACITY,
+            onError: (error) => {
+              reportError(error, { source: 'game' });
+            },
+          })
+        : null;
+      if (session !== null) {
+        cleanups.push(() => {
+          session.dispose();
+        });
+      }
+
       // The run's pace (#114): its own clock, the same ticks.
-      const host = catchingHost(pacedHost(createBrowserHost(), run.speed), (error) => {
+      const paced = catchingHost(pacedHost(createBrowserHost(), run.speed), (error) => {
         setCrash({ error });
+      });
+      // Outside the catching host, which wraps every frame anew, so the loop's callback stays one.
+      const host = session === null ? paced : session.measureHost(paced);
+      const drawer = createGameDrawer(renderer, assets.sprites, {
+        reducedMotion: () => reducedMotionRef.current,
+        particles: () => particlesRef.current,
+        screenShake: () => screenShakeRef.current,
+        hitFlash: () => hitFlashRef.current,
+        squashStretch: () => squashStretchRef.current,
+        hitStop: () => hitStopRef.current,
+        seed: run.seed,
+        ...(session === null ? {} : { overlay: session.overlay }),
       });
 
       // A device that can neither vibrate nor rumble a gamepad gets no haptics at all (#162, #154).
@@ -205,15 +240,7 @@ export function GameView({
         gameVersion: GAME_VERSION,
         input: polledInput,
         host,
-        renderer: createGameDrawer(renderer, assets.sprites, {
-          reducedMotion: () => reducedMotionRef.current,
-          particles: () => particlesRef.current,
-          screenShake: () => screenShakeRef.current,
-          hitFlash: () => hitFlashRef.current,
-          squashStretch: () => squashStretchRef.current,
-          hitStop: () => hitStopRef.current,
-          seed: run.seed,
-        }),
+        renderer: session === null ? drawer : session.measureRenderer(drawer),
         // The sounds' variety draws on numbers of its own, apart from the simulation's (#161).
         // The run counts toward the achievements from the progress at its start (#163).
         followers: [
@@ -261,7 +288,7 @@ export function GameView({
     }
 
     return release;
-  }, [run, assets]);
+  }, [run, assets, debug]);
 
   useEffect(() => {
     reducedMotionRef.current = reducedMotion;
@@ -342,6 +369,7 @@ export function GameView({
       <canvas ref={canvasRef} className="game-canvas">
         {t.game.canvas}
       </canvas>
+      {debug && <pre ref={debugPanelRef} className="debug-panel" />}
       {unsupported ? (
         <p role="alert">{t.game.unsupported}</p>
       ) : (

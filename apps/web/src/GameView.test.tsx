@@ -232,6 +232,32 @@ describe('GameView', () => {
     expect(onEvent).not.toHaveBeenCalled();
   });
 
+  it('shows the numbers of the debug overlay at ?debug=1 (#278)', async () => {
+    window.history.replaceState(null, '', '/?seed=7&debug=1');
+    try {
+      const frames = installFrames();
+      renderView();
+
+      // The overlay loads on its own, then writes its numbers at the next frame.
+      await vi.waitFor(() => {
+        frames.run(1);
+        expect(screen.getByText(/^\d+ FPS, \d+ dropped/)).toBeInTheDocument();
+      });
+      expect(screen.getByText(/entities \d+ of \d+/)).toBeInTheDocument();
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('shows no debug overlay without ?debug=1', () => {
+    const frames = installFrames();
+    renderView();
+
+    frames.run(3);
+
+    expect(screen.queryByText(/FPS/)).toBeNull();
+  });
+
   it("shoots on the player's own key, not on the default one it replaced", () => {
     const frames = installFrames();
     renderView({ keyBindings: { ...DEFAULT_KEY_BINDINGS, fire: ['KeyF', 'KeyJ'] } });

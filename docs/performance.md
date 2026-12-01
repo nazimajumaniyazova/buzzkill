@@ -35,6 +35,18 @@ and the issue that checks it. ADR-0004 and ADR-0002 set the numbers.
 Laptops slow down on battery and when hot, so a number is comparable only with the date, the
 commit and the machine beside it.
 
+### The debug overlay
+
+`?debug=1` adds an overlay to a run (#278): the frames of the last second and those dropped so far,
+the work of a frame at its mean and its 95th percentile, its update and its render apart, the
+entities and the particles of their pools, the sprites drawn and culled, and the hitboxes outlined
+over the world. It loads as a chunk of its own, about 1 kB gzip, only at that address. Without it,
+a frame measures nothing.
+
+The work is timed with `performance.now()` around the loop's frame, and the render around the
+drawer, so the update is the difference; the panel writes its numbers four times a second. Add
+`?seed=` to play the same run every time, for example `/?seed=7&debug=1`.
+
 ### What each one means
 
 - **60 FPS.** The game ticks at a fixed 60 Hz (ADR-0009) and draws once per display frame. A

@@ -152,6 +152,22 @@ html:has(.game) {
   margin: auto;
 }
 
+/*
+ * The numbers of the debug overlay at ?debug=1 (#278), in the corner under the HUD. Clicks go
+ * through it to the game.
+ */
+.debug-panel {
+  position: fixed;
+  inset: auto auto var(--space-inset-md) var(--space-inset-md);
+  margin: 0;
+  padding: var(--space-inset-sm);
+  border-radius: var(--radius-surface);
+  color: var(--color-on-overlay);
+  background: var(--color-overlay);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .hud {
   position: fixed;
   inset: var(--space-inset-md) var(--space-inset-md) auto;

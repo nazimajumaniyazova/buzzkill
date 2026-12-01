@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   createParticleEffects,
   PARTICLE_BURSTS,
+  PARTICLE_CAPACITY,
   type ParticleCanvas,
   type ParticleEffects,
   REDUCED_PARTICLES,
@@ -158,6 +159,18 @@ describe('createParticleEffects', () => {
     // Debris lives over 30 ticks: after one long frame it is still there, four ticks older.
     expect(after).toHaveLength(PARTICLE_BURSTS.debris.count);
     expect(drawFront()).toEqual(after);
+  });
+
+  it('counts the particles alive in both layers, of the capacity they share (#278)', () => {
+    expect(effects.alive()).toBe(0);
+    events.emit('enemyDestroyed', { x: 300, y: 200, value: 2 });
+    events.emit('explosion', { x: 300, y: 200, variant: 0 });
+    effects.advance(0);
+
+    // A piece of debris is one rectangle; a puff of dust is two, crossed.
+    expect(effects.alive()).toBe(drawFront().length + drawBack().length / 2);
+    expect(effects.alive()).toBe(PARTICLE_BURSTS.debris.count + PARTICLE_BURSTS.dust.count);
+    expect(PARTICLE_CAPACITY).toBe(640);
   });
 
   it('bursts nothing while particles are off, and clears those left when they are turned off', () => {
