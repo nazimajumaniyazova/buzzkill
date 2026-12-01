@@ -9,28 +9,31 @@ and after each optimization.
 A budget that does not say how it is measured cannot fail, so each one names its machine, its tool
 and the issue that checks it. ADR-0004 and ADR-0002 set the numbers.
 
-| Budget                                     | Limit                                                | Today                       | Measured on                  | Checked by                                    |
-| ------------------------------------------ | ---------------------------------------------------- | --------------------------- | ---------------------------- | --------------------------------------------- |
-| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | to measure (#279)           | the throttled profile        | the baseline script (#279), by hand per stage |
-| Update plus render                         | 8 ms a frame at the 95th percentile                  | to measure (#279)           | the reference desktop        | the debug overlay (#278) and the script       |
-| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.7 kB: 111.6 JS, 5.1 CSS | `vite build`                 | CI on every pull request (#285)               |
-| Largest Contentful Paint of the start page | under 2 s                                            | to measure (#279)           | Lighthouse, mobile           | Lighthouse CI on the preview (#286)           |
-| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | to measure (#279)           | Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand         |
-| Cumulative Layout Shift of the start page  | under 0.1                                            | to measure (#279)           | Lighthouse, mobile           | Lighthouse CI on the preview (#286)           |
-| Allocations in the hot loop after warm-up  | none                                                 | some, in drawing (#280)     | the reference desktop        | a test (#280), the Memory panel by hand       |
+| Budget                                     | Limit                                                | Today (#279)                                    | Measured by                                  | Checked by                               |
+| ------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------- | -------------------------------------------- | ---------------------------------------- |
+| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                          | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
+| Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.7 ms; 3.3 ms throttled                        | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
+| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                     | `vite build`                                 | CI on every pull request (#285)          |
+| Largest Contentful Paint of the start page | under 2 s                                            | none reported (#291); 1.9 s with reduced motion | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | 128 ms for a click on Play, throttled           | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
+| Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                               | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Allocations in the hot loop after warm-up  | none                                                 | about 450 kB a second, in drawing and events    | `pnpm measure`; the Memory panel by hand     | a test (#280)                            |
 
 ### The machines
 
 - **The reference desktop.** The owner's laptop: Intel Core i9-12900H, 16 GB, Windows 11, on mains
-  power. Headless Chromium from the Playwright version in the lockfile, which paints at 60 Hz
-  whatever the screen, in a window of 1280 × 720 at a device pixel ratio of 1. The laptop's own
-  screen runs at 165 Hz, so a game played on it by hand draws more frames than the budget's.
+  power. The full Chromium of the Playwright version in the lockfile, in its new headless mode,
+  which draws the canvas with the laptop's GPU (Intel Iris Xe) as players' browsers do, in a
+  window of 1280 × 720 at a device pixel ratio of 1. It paints at the rate of the laptop's screen,
+  165 Hz, so `pnpm measure` paces the page's frames to the 60 Hz of the budgets.
 - **The throttled profile,** which stands in for a mid-range Android phone: the same machine,
-  with the CPU slowed 4 times through the DevTools Protocol (`Emulation.setCPUThrottlingRate`),
-  and the screen of Lighthouse's mobile preset, 412 × 823 at a device pixel ratio of 1.75. For
-  the loading budgets, Lighthouse adds its slow 4G.
-- **The scene.** A run of a pinned seed, fixed by #279, so that every measurement of the frame
-  plays the same insects in the same places. A measurement starts after 10 s of warm-up.
+  with the CPU slowed 4 times through the DevTools Protocol (`Emulation.setCPUThrottlingRate`).
+  A run plays on a phone turned sideways, 823 × 412, and the start page loads upright, 412 × 823,
+  the screen of Lighthouse's mobile preset, both at a device pixel ratio of 1.75. For the loading
+  budgets, the network is Lighthouse's slow 4G: 150 ms of latency, 1.6 Mbit/s down.
+- **The scene.** The golden replay of the easy campaign (seed 11, night, the female hero), which
+  goes through all six levels and both queens. Every measurement plays the same insects in the
+  same places, from 10 s after it starts, for 60 s.
 
 Laptops slow down on battery and when hot, so a number is comparable only with the date, the
 commit and the machine beside it.
@@ -71,6 +74,69 @@ drawer, so the update is the difference; the panel writes its numbers four times
 - **No allocations.** After warm-up, a frame of the game allocates nothing, so the garbage
   collector has nothing to pause for. The world, the pools, the loop and the particles already
   allocate nothing, and their tests say so. Drawing still makes objects every frame (#280).
+
+## Baseline (#279)
+
+Measured before any optimization of stage 9, on 2026-12-01 at commit `ac35433`, Chromium 158,
+with `pnpm --filter @buzzkill/web measure`. The numbers are in
+[`performance/baseline.json`](performance/baseline.json).
+
+| On the profile                       | Reference desktop | Throttled, CPU 4x |
+| ------------------------------------ | ----------------- | ----------------- |
+| Frames a second                      | 59.8              | 60.0              |
+| Frames dropped of about 3,600        | 2, 0.06 %         | 0                 |
+| Work of a frame, median              | 0.3 ms            | 1.4 ms            |
+| Work of a frame, 95th percentile     | 0.7 ms            | 3.3 ms            |
+| Work of a frame, slowest             | 5.5 ms            | 9.0 ms            |
+| Frames over 8 ms                     | 0                 | 2                 |
+| Allocated a second, sampled          | 430 kB            | 482 kB            |
+| Minor and major collections in 60 s  | 38 and 4, 26 ms   | 44 and 3, 62 ms   |
+| LCP of the start page                | none reported     | none reported     |
+| LCP with reduced motion              | 1.43 s            | 1.88 s, slow 4G   |
+| CLS of the start page                | 0                 | 0                 |
+| Slowest interaction, a click on Play | under 16 ms       | 128 ms            |
+
+![The work of each frame on the reference desktop, all under 6 ms](performance/baseline-desktop.svg)
+
+![The work of each frame on the throttled profile, mostly under 4 ms, twice over 8 ms](performance/baseline-throttled.svg)
+
+What it shows:
+
+- **The frame budgets hold already.** With the GPU drawing the canvas, a frame's work on the main
+  thread is under a millisecond on the desktop and 3.3 ms at the 95th percentile throttled. The
+  longest desktop gap, 200 ms, came once, as the trace started.
+- **Drawing in software is another story.** Playwright's default headless shell draws the canvas
+  with SwiftShader, in software, on the CPU. A first measurement with it ran the throttled profile
+  at 12.5 frames a second, every frame dropped, and the desktop at 59.6 with 0.5 % dropped. A
+  phone whose browser cannot draw the canvas on its GPU would see the like, which is what the
+  optimizations of #281 to #283 aim at; each is kept only when it measures better.
+- **The hot loop allocates.** About 450 kB a second, sampled, mostly in the functions `render`,
+  `emit` and `drawSprite`: the size objects of drawing and the event bus (#280). The collector
+  runs about once every 1.5 s, which costs no frame today.
+- **The start page reports no LCP.** Every screen fades in from zero opacity (#160), and Chrome
+  does not count such a paint as content, so there is no First Contentful Paint either (#291).
+  With reduced motion the page reports it at 1.43 s, and at 1.88 s on the throttled profile with
+  slow 4G, near the 2 s budget.
+- **The shell** is 116.8 kB as Vite reports it, and 115.7 kB at gzip's level 9 as the script
+  counts it.
+
+### Measuring again
+
+`pnpm --filter @buzzkill/web measure` builds the app, serves it with `vite preview`, plays the
+scene on both profiles and loads the start page of production. It takes about five minutes and
+writes `docs/performance/<label>.json` and a chart per profile. `-- --label after-281` names
+another measurement, and `-- --site <url>` loads another site, such as a preview. It needs
+Playwright's Chromium, which `pnpm --filter @buzzkill/web exec playwright install chromium` installs.
+
+- **The pinned scene.** The build is given the local stack's address for its backend, and the
+  script alone answers it, with the golden replay as a stored run at `/replay/:runId`.
+- **The work of a frame** is the time of the page's animation frame callbacks, the game's update
+  and render, timed where the frames are paced. A trace of the main thread counts the garbage
+  collections.
+- **The allocations** come from a sampling heap profile over 20 s after the frames, apart, since a
+  profiler slows what it watches.
+- **The loading numbers** come from the browser's own entries. INP is the slowest interaction of a
+  click on Play; Lighthouse's lab numbers come with #286.
 
 ## Size limits
 

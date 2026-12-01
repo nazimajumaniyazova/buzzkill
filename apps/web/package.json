@@ -8,6 +8,7 @@
     "assets": "tsx scripts/assets/build.ts",
     "build": "vite build",
     "dev": "vite",
+    "measure": "tsx scripts/measure/measure.ts",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json"

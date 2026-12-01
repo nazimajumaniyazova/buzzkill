@@ -43,6 +43,7 @@ libvorbis
 Lingui
 logflare
 mailpit
+Mbit
 miniplex
 movflags
 Nazima

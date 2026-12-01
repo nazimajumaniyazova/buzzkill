@@ -1,0 +1,173 @@
+{
+  "label": "baseline",
+  "date": "2026-12-01T10:23:37.156Z",
+  "commit": "ac35433",
+  "gameVersion": "0.46.0+5315f611f311",
+  "site": "https://buzzkill-five.vercel.app",
+  "machine": "12th Gen Intel(R) Core(TM) i9-12900H, 16 GB",
+  "chromium": "158.0.8127.18",
+  "scene": "golden replay campaign-easy-night-female-11, from 10 s for 60 s",
+  "chunks": {
+    "shell": 115657,
+    "lazy": [
+      {
+        "name": "BackendBoards",
+        "gzip": 13312
+      },
+      {
+        "name": "debug-overlay",
+        "gzip": 1030
+      },
+      {
+        "name": "dist",
+        "gzip": 57160
+      },
+      {
+        "name": "game-chunk",
+        "gzip": 23890
+      },
+      {
+        "name": "replays",
+        "gzip": 597
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "profile": "desktop",
+      "title": "Reference desktop",
+      "frames": {
+        "frames": 3591,
+        "fps": 59.83434334682424,
+        "dropped": 2,
+        "droppedShare": 0.000556947925368978,
+        "interval": {
+          "median": 18.10000000000582,
+          "p95": 18.30000000000291,
+          "mean": 16.712809802283253,
+          "max": 200
+        }
+      },
+      "allocations": {
+        "bytes": 8800300,
+        "bytesPerSecond": 440015,
+        "top": [
+          {
+            "name": "render",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 2724932
+          },
+          {
+            "name": "emit",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 2622408
+          },
+          {
+            "name": "drawSprite",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 1524276
+          },
+          {
+            "name": "(anonymous)",
+            "where": ":2",
+            "bytes": 542352
+          },
+          {
+            "name": "step",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 377064
+          }
+        ]
+      },
+      "load": {
+        "lcp": null,
+        "cls": 0,
+        "inp": 0,
+        "lcpReducedMotion": 1428
+      },
+      "work": {
+        "median": 0.30000007152557373,
+        "p95": 0.7000000476837158,
+        "mean": 0.3725222724184958,
+        "max": 5.5
+      },
+      "overBudget": 0,
+      "minorGc": {
+        "count": 38,
+        "ms": 15.812999999999999
+      },
+      "majorGc": {
+        "count": 4,
+        "ms": 10.495
+      }
+    },
+    {
+      "profile": "throttled",
+      "title": "Throttled profile, CPU 4x",
+      "frames": {
+        "frames": 3600,
+        "fps": 59.99630022815259,
+        "dropped": 0,
+        "droppedShare": 0,
+        "interval": {
+          "median": 18.10000000000582,
+          "p95": 18.30000000000291,
+          "mean": 16.667694444444216,
+          "max": 19.700000000004366
+        }
+      },
+      "allocations": {
+        "bytes": 9869600,
+        "bytesPerSecond": 493480,
+        "top": [
+          {
+            "name": "emit",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 2951332
+          },
+          {
+            "name": "render",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 2774376
+          },
+          {
+            "name": "drawSprite",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 1343988
+          },
+          {
+            "name": "c",
+            "where": "game-chunk-B10ynXNf.js:2",
+            "bytes": 835896
+          },
+          {
+            "name": "(anonymous)",
+            "where": ":2",
+            "bytes": 643236
+          }
+        ]
+      },
+      "load": {
+        "lcp": null,
+        "cls": 0,
+        "inp": 128,
+        "lcpReducedMotion": 1884
+      },
+      "work": {
+        "median": 1.399999976158142,
+        "p95": 3.299999952316284,
+        "mean": 1.633194559652078,
+        "max": 9
+      },
+      "overBudget": 2,
+      "minorGc": {
+        "count": 44,
+        "ms": 50.420000000000016
+      },
+      "majorGc": {
+        "count": 3,
+        "ms": 11.154
+      }
+    }
+  ]
+}
