@@ -4,10 +4,10 @@ import type { GameRenderer } from '@buzzkill/game';
 import type { FrameOverlay } from '../draw-game';
 
 /** What the overlay draws its hitboxes with: the engine renderer's rectangles. */
-export type OverlayCanvas = Pick<Renderer<unknown>, 'fillRect'>;
+type OverlayCanvas = Pick<Renderer<unknown>, 'fillRect'>;
 
 /** Where the overlay writes its numbers: an element of the page. */
-export interface DebugPanel {
+interface DebugPanel {
   textContent: string | null;
 }
 

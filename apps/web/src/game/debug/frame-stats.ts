@@ -8,7 +8,7 @@ export const DROPPED_FRAME_MS = 25;
 const WINDOW_MS = 1000;
 
 /** What the frames of the last second did. Times are in milliseconds. */
-export interface FrameSummary {
+interface FrameSummary {
   /** Frames in the last second. */
   readonly fps: number;
   /** The mean work of a frame on the main thread: update plus render. */
