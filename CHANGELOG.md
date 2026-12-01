@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.0...v0.47.1) (2026-12-01)
+
+
+### Performance
+
+* **web:** measure the budgets of speed on a pinned scene ([#292](https://github.com/nazimajumaniyazova/buzzkill/issues/292)) ([d4ee65f](https://github.com/nazimajumaniyazova/buzzkill/commit/d4ee65fa10797cb9272634caf35d390661700bb1)), closes [#279](https://github.com/nazimajumaniyazova/buzzkill/issues/279)
+
 ## [0.47.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.46.0...v0.47.0) (2026-12-01)
 
 
