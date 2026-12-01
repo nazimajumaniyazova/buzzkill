@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.46.0...v0.47.0) (2026-12-01)
+
+
+### Features
+
+* **web:** show frame numbers and hitboxes at ?debug=1 ([#289](https://github.com/nazimajumaniyazova/buzzkill/issues/289)) ([ac35433](https://github.com/nazimajumaniyazova/buzzkill/commit/ac354339b89ffd9c2db9f23818ad6b7fcb1a74c8)), closes [#278](https://github.com/nazimajumaniyazova/buzzkill/issues/278)
+
 ## [0.46.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.45.1...v0.46.0) (2026-11-30)
 
 
