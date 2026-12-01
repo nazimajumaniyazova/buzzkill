@@ -243,7 +243,7 @@ flowchart LR
 | Loading of the game (code and files)                             | `apps/web` | A store of its own beside the flow: `idle`, `loading`, `codeFailed`, `assetsFailed`, `ready` (#112)                   |
 | Announcements for screen readers                                 | `apps/web` | The latest message in a small store, read by two live regions that stay in the page (#114)                            |
 | Server state (leaderboard, profile)                              | `apps/web` | TanStack Query (stage 8)                                                                                              |
-| URL                                                              | `apps/web` | `?seed=`, `?debug=1` for reproducible bugs and demos                                                                  |
+| URL                                                              | `apps/web` | `?seed=` for reproducible bugs and demos, `?debug=1` for the debug overlay (#278)                                     |
 
 ### Application flow
 
