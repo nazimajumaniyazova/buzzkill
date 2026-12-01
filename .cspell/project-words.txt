@@ -16,6 +16,7 @@ CLDR
 codegen
 codspeed
 commitlint
+Contentful
 davelosert
 deadzone
 depcruise
