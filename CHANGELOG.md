@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.3](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.2...v0.47.3) (2026-12-01)
+
+
+### Bug fixes
+
+* **web:** let the start page report its contentful paints ([#296](https://github.com/nazimajumaniyazova/buzzkill/issues/296)) ([4189b30](https://github.com/nazimajumaniyazova/buzzkill/commit/4189b3001bc91f1ab5351dcd30bc9904b27e9d95)), closes [#291](https://github.com/nazimajumaniyazova/buzzkill/issues/291)
+
 ## [0.47.2](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.1...v0.47.2) (2026-12-01)
 
 
