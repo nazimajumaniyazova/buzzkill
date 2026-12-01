@@ -9,15 +9,15 @@ and after each optimization.
 A budget that does not say how it is measured cannot fail, so each one names its machine, its tool
 and the issue that checks it. ADR-0004 and ADR-0002 set the numbers.
 
-| Budget                                     | Limit                                                | Today (#279)                                    | Measured by                                  | Checked by                               |
-| ------------------------------------------ | ---------------------------------------------------- | ----------------------------------------------- | -------------------------------------------- | ---------------------------------------- |
-| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                          | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
-| Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.7 ms; 3.3 ms throttled                        | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
-| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                     | `vite build`                                 | CI on every pull request (#285)          |
-| Largest Contentful Paint of the start page | under 2 s                                            | none reported (#291); 1.9 s with reduced motion | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
-| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | 128 ms for a click on Play, throttled           | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
-| Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                               | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
-| Allocations in the hot loop after warm-up  | none                                                 | about 450 kB a second, in drawing and events    | `pnpm measure`; the Memory panel by hand     | a test (#280)                            |
+| Budget                                     | Limit                                                | Today (#279)                                           | Measured by                                  | Checked by                               |
+| ------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
+| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                                 | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
+| Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.7 ms; 3.3 ms throttled                               | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
+| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                            | `vite build`                                 | CI on every pull request (#285)          |
+| Largest Contentful Paint of the start page | under 2 s                                            | none reported (#291); 1.9 s with reduced motion        | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | 128 ms for a click on Play, throttled                  | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
+| Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                                      | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Allocations in the hot loop after warm-up  | none                                                 | about 430 kB a second; drawing makes no objects (#280) | `pnpm measure`; the Memory panel by hand     | `hot-loop.test.ts` (#280)                |
 
 ### The machines
 
@@ -71,9 +71,9 @@ drawer, so the update is the difference; the panel writes its numbers four times
   instead, under the same 200 ms, and INP is read by hand from the Performance panel while playing.
   The game collects no field data of the Core Web Vitals: Umami counts plays, not timings
   (ADR-0019).
-- **No allocations.** After warm-up, a frame of the game allocates nothing, so the garbage
-  collector has nothing to pause for. The world, the pools, the loop and the particles already
-  allocate nothing, and their tests say so. Drawing still makes objects every frame (#280).
+- **No allocations.** After warm-up, a frame of the game makes no objects, so the garbage
+  collector has as little as can be to pause for. JavaScript cannot promise none at all: V8 boxes
+  some numbers on the heap by itself, which the budget leaves to it (#280).
 
 ## Baseline (#279)
 
@@ -111,14 +111,50 @@ What it shows:
   phone whose browser cannot draw the canvas on its GPU would see the like, which is what the
   optimizations of #281 to #283 aim at; each is kept only when it measures better.
 - **The hot loop allocates.** About 450 kB a second, sampled, mostly in the functions `render`,
-  `emit` and `drawSprite`: the size objects of drawing and the event bus (#280). The collector
-  runs about once every 1.5 s, which costs no frame today.
+  `emit` and `drawSprite`: the size objects of drawing, the particles and V8's numbers (#280,
+  below). The collector runs about once every 1.5 s, which costs no frame today.
 - **The start page reports no LCP.** Every screen fades in from zero opacity (#160), and Chrome
   does not count such a paint as content, so there is no First Contentful Paint either (#291).
   With reduced motion the page reports it at 1.43 s, and at 1.88 s on the throttled profile with
   slow 4G, near the 2 s budget.
 - **The shell** is 116.8 kB as Vite reports it, and 115.7 kB at gzip's level 9 as the script
   counts it.
+
+### Allocations (#280)
+
+The drawing of a frame no longer makes objects of its own. It fills one option object of each
+kind for the whole run, rather than one for every sprite, every frame, and walks the city's layers
+by index rather than with `for…of`.
+
+`src/game/hot-loop.test.ts` plays the same campaign in Node, warms it up for 3,000 frames and
+samples the heap over the next 3,000. It fails above 6,500 bytes a frame: the frame made about
+7,840 before and makes about 5,630 now, and one object per entity again would add about 2,100.
+
+| Measured                             | Before (`ac35433`) | After    |
+| ------------------------------------ | ------------------ | -------- |
+| The test's frame, in Node            | 7,840 B            | 5,630 B  |
+| `render`, sampled over 20 s, desktop | 2,661 kB           | 1,232 kB |
+| Allocated a second, desktop          | 430 kB             | 438 kB   |
+| Allocated a second, throttled        | 482 kB             | 422 kB   |
+| Minor collections in 60 s, desktop   | 38                 | 38       |
+| Minor collections in 60 s, throttled | 44                 | 36       |
+
+In Chromium, what `render` itself allocates halved, while the total a second stayed within the
+noise of the measurement: the rest comes from functions that make no objects in their source.
+
+- **The particles' `emit`,** about 130 kB a second in Chromium against 11 kB in Node on the same
+  scene, the largest single source left, as a build without minification names it. It only
+  writes numbers into particles made at the start, so the cause lies in how V8 runs it in the
+  page, still to find (#280 stays open for it).
+- **V8's numbers.** A number with a fraction can be boxed on the heap where it crosses a call,
+  such as a position handed to `drawImage` or `fillRect`: in Node, the renderer allocates so with a
+  canvas that does nothing. Rounding the sizes alone changed little there.
+- **The simulation's own loops.** In Node, the `for…of` over the systems of a tick made an
+  iterator every tick, about 440 bytes a frame; Chromium's profile does not show it. Changing it
+  would change the game's version (ADR-0009), and every stored replay would stop playing, so it
+  waits for a change to the simulation that has to happen anyway.
+
+The numbers are in [`performance/after-280.json`](performance/after-280.json).
 
 ### Measuring again
 

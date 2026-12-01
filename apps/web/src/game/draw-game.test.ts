@@ -27,6 +27,8 @@ type Call = readonly unknown[];
 
 function createFakeRenderer() {
   const calls: Call[] = [];
+  /** The option objects of every sprite as handed over, not copied: their identity is the test. */
+  const handed: object[] = [];
   /** The camera of each frame, copied: the drawer may hand out the same object every frame. */
   const cameras: Camera[] = [];
   const renderer: Renderer<string> = {
@@ -37,8 +39,20 @@ function createFakeRenderer() {
       cameras.push({ ...(camera ?? IDENTITY_CAMERA) });
       calls.push(['beginFrame']);
     },
-    drawSprite: (atlas: SpriteAtlas<string>, frame, x, y, options) =>
-      calls.push(['sprite', atlas.image, frame, x, y, options]),
+    drawSprite: (atlas: SpriteAtlas<string>, frame, x, y, options) => {
+      // Copied: the drawer may hand over the same object for every sprite (#280).
+      calls.push([
+        'sprite',
+        atlas.image,
+        frame,
+        x,
+        y,
+        options === undefined ? options : { ...options },
+      ]);
+      if (options !== undefined) {
+        handed.push(options);
+      }
+    },
     fillRect: (x, y, width, height, color) => calls.push(['rect', x, y, width, height, color]),
     drawText: () => undefined,
     endFrame: () => {
@@ -46,7 +60,7 @@ function createFakeRenderer() {
       return { sprites: 0, culled: 0 };
     },
   };
-  return { renderer, calls, cameras };
+  return { renderer, calls, cameras, handed };
 }
 
 const atlas = (image: string, frames: number) =>
@@ -643,5 +657,30 @@ describe('the debug overlay (#278)', () => {
     createGameDrawer(waiting.renderer, SPRITES, { overlay: () => null }).render(sim.state, 0);
 
     expect(waiting.calls).toEqual(plain.calls);
+  });
+});
+
+describe('the objects of a frame (#280)', () => {
+  it('hands the renderer the same few option objects every frame, so drawing makes none', () => {
+    const sim = createSimulation({ seed: 1, heroId: 'female', mode: 'day' });
+    add(sim, Kind.enemy, 300, 400);
+    add(sim, Kind.enemy, 600, 200);
+    add(sim, Kind.powerUp, 800, 300);
+    add(sim, Kind.explosion, 900, 100);
+    const { renderer, handed } = createFakeRenderer();
+    const drawer = createGameDrawer(renderer, CITY);
+
+    drawer.render(sim.state, 0);
+    const first = new Set(handed.splice(0));
+    sim.state.tick += 1;
+    drawer.render(sim.state, 0.5);
+    const second = new Set(handed.splice(0));
+
+    // The city's layers share one, the hero and the insects one, the rest one.
+    expect(first.size).toBeLessThanOrEqual(3);
+    expect(second).toEqual(first);
+    for (const options of second) {
+      expect(first.has(options)).toBe(true);
+    }
   });
 });
