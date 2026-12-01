@@ -14,7 +14,7 @@ and the issue that checks it. ADR-0004 and ADR-0002 set the numbers.
 | A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                                 | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
 | Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.7 ms; 3.3 ms throttled                               | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
 | The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                            | `vite build`                                 | CI on every pull request (#285)          |
-| Largest Contentful Paint of the start page | under 2 s                                            | none reported (#291); 1.9 s with reduced motion        | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Largest Contentful Paint of the start page | under 2 s                                            | 1.72 s throttled on slow 4G (#291)                     | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
 | Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | 128 ms for a click on Play, throttled                  | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
 | Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                                      | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
 | Allocations in the hot loop after warm-up  | none                                                 | about 430 kB a second; drawing makes no objects (#280) | `pnpm measure`; the Memory panel by hand     | `hot-loop.test.ts` (#280)                |
@@ -114,11 +114,32 @@ What it shows:
   `emit` and `drawSprite`: the size objects of drawing, the particles and V8's numbers (#280,
   below). The collector runs about once every 1.5 s, which costs no frame today.
 - **The start page reports no LCP.** Every screen fades in from zero opacity (#160), and Chrome
-  does not count such a paint as content, so there is no First Contentful Paint either (#291).
+  does not count such a paint as content, so there is no First Contentful Paint either. Fixed
+  in #291, below.
   With reduced motion the page reports it at 1.43 s, and at 1.88 s on the throttled profile with
   slow 4G, near the 2 s budget.
 - **The shell** is 116.8 kB as Vite reports it, and 115.7 kB at gzip's level 9 as the script
   counts it.
+
+### The paints of the start page (#291)
+
+The screens faded in from zero opacity, and Chromium counts no paint at zero as content, so the
+start page reported no First or Largest Contentful Paint. The fade starts at 0.01 now, which looks
+the same, and `e2e/paint.spec.ts` reads both paints with and without the fade. The paints count
+from the first frame of the fade, 200 ms before it ends.
+
+Measured on the preview of #296 on 2026-12-01, in
+[`performance/after-291.json`](performance/after-291.json):
+
+| The start page                    | Reference desktop | Throttled, slow 4G |
+| --------------------------------- | ----------------- | ------------------ |
+| LCP, as players see it            | 1.78 s            | 1.72 s             |
+| LCP with reduced motion           | 1.16 s            | 1.60 s             |
+| CLS                               | 0                 | 0                  |
+| Slowest interaction, Play clicked | under 16 ms       | 176 ms             |
+
+Both loads stay under the 2 s budget. One load per profile varies by a few hundred milliseconds
+from run to run, which Lighthouse CI's repeated runs will tame (#286).
 
 ### Allocations (#280)
 
