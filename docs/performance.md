@@ -131,7 +131,8 @@ What it shows:
   with SwiftShader, in software, on the CPU. A first measurement with it ran the throttled profile
   at 12.5 frames a second, every frame dropped, and the desktop at 59.6 with 0.5 % dropped. A
   phone whose browser cannot draw the canvas on its GPU would see the like, which is what the
-  optimizations of #281 to #283 aim at; each is kept only when it measures better.
+  optimizations of #281 to #283 aim at; each is kept only when it measures better. Cutting the
+  city to its bands doubled that rate (#281, below).
 - **The hot loop allocates.** About 450 kB a second, sampled, mostly in the functions `render`,
   `emit` and `drawSprite`: the size objects of drawing, the particles and V8's numbers (#280,
   below). The collector runs about once every 1.5 s, which costs no frame today.
@@ -199,12 +200,66 @@ noise of the measurement: the rest comes from functions that make no objects in 
 
 The numbers are in [`performance/after-280.json`](performance/after-280.json).
 
+### The city in its bands (#281)
+
+A browser that draws the canvas in software pays for every pixel a frame paints. On the throttled
+profile in software, the frame took 63 ms at the median, 12.9 frames a second; without the city it
+took 0.9 ms. The city was the frame: a clear and nine `drawImage` calls over the whole screen, the
+sky, the clouds and three rows of buildings, each scrolling layer twice to tile.
+
+Most of that was clear. The scrolling layers paint a band of the world each, and the rest of their
+images was transparent:
+
+| Layer         | Rows painted, day | Rows painted, night | Of the screen |
+| ------------- | ----------------- | ------------------- | ------------- |
+| The sky       | 0–719             | 0–719               | all of it     |
+| The clouds    | 19–249            | (none at night)     | 32 %          |
+| The far city  | 401–719           | 380–719             | 44 to 47 %    |
+| The mid city  | 434–719           | 384–719             | 40 to 47 %    |
+| The near city | 475–719           | 561–719             | 22 to 34 %    |
+
+The asset pipeline now rasterizes each layer once to find its band, cuts the image to it, and the
+manifest says where it starts (`top`); a frame draws each layer only there. The picture is the
+same: the new files are as close to the SVG as the old, about 0.2 to 0.3 of 255 on average, both
+lossy WebP at the same quality. They are smaller too, 49.0 kB for the seven instead of 58.4 kB.
+
+| Measured, 60 s of the campaign       | Before (`27a6c70`) | Cut to bands |
+| ------------------------------------ | ------------------ | ------------ |
+| Software, throttled: frames a second | 12.9               | 23.9         |
+| Software, throttled: median frame    | 63.2 ms            | 32.8 ms      |
+| Software, desktop: 95th percentile   | 14.1 ms            | 6.7 ms       |
+| Software, desktop: frames over 8 ms  | 601                | 14           |
+| GPU, throttled: 95th percentile      | 3.1 ms             | 3.2 ms       |
+| GPU, desktop: 95th percentile        | 0.6 ms             | 0.3 ms       |
+
+With the GPU, the frame was cheap before and stays so; in software, the desktop now holds the
+8 ms budget, and the throttled profile runs at twice the rate, still short of 60.
+
+- **What is left, and waits.** The clear and the sky are two passes over every pixel, and the sky
+  is opaque (its image has no alpha channel), so the clear is not needed under it. Leaving it out
+  measured 31.8 frames a second instead of 23.9 on the same profile. It needs a change to the
+  engine's renderer, whose sources are part of the game's version (ADR-0009): every stored replay
+  would stop playing, so it waits for a change to the simulation that has to happen anyway.
+- **Not done: one canvas for the city.** The layers scroll at five speeds, so no two of them can be
+  drawn into one image once; a canvas per layer at the screen's size would cost memory for what
+  the bands already save.
+- **A trap on the way.** The far city of the day cut to its band is 3.9 kB, under Vite's 4 kB
+  limit, and Vite inlined it into the code as a `data:` URL, which the game's loader then could not
+  fetch under the content security policy. The game's own files are never inlined now
+  (`inlineAsset` in `apps/web/scripts/asset-budget.ts`).
+
+The numbers are in [`performance/baseline-software.json`](performance/baseline-software.json),
+[`performance/after-281-software.json`](performance/after-281-software.json) and
+[`performance/after-281.json`](performance/after-281.json).
+
 ### Measuring again
 
 `pnpm --filter @buzzkill/web measure` builds the app, serves it with `vite preview`, plays the
 scene on both profiles and loads the start page of production. It takes about five minutes and
 writes `docs/performance/<label>.json` and a chart per profile. `-- --label after-281` names
-another measurement, and `-- --site <url>` loads another site, such as a preview. It needs
+another measurement, `-- --site <url>` loads another site, such as a preview, and
+`-- --renderer software` draws the canvas in software, as a browser without GPU rasterization
+does (#281). It needs
 Playwright's Chromium, which `pnpm --filter @buzzkill/web exec playwright install chromium` installs.
 
 - **The pinned scene.** The build is given the local stack's address for its backend, and the
@@ -289,7 +344,8 @@ still a file in git, and so stays under 1 MB.
 
 - **What it counts.** Every image and sound the build emits, the WAV fallbacks too, though most
   browsers download only the Ogg files. Code and styles have budgets of their own, above. A file
-  under Vite's 4 kB inline limit becomes part of the code.
+  under Vite's 4 kB inline limit would become part of the code, which the game's files never do
+  (#281).
 
 ### Raising a limit
 

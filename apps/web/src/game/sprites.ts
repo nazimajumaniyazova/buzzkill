@@ -29,9 +29,13 @@ interface Animation<TImage> {
 /** The name of a layer of the city: `sky`, `clouds`, `far`, `mid` or `near`. */
 export type CityLayerName = (typeof BACKGROUNDS)[GameMode][number]['layer'];
 
-/** One layer of the city: a single frame the size of the world. */
+/**
+ * One layer of the city: a single frame, the band of the world the layer paints, the world's width
+ * wide and `top` rows down; the rest of the world is clear in it (#281).
+ */
 interface BackgroundLayer<TImage> {
   readonly layer: CityLayerName;
+  readonly top: number;
   readonly atlas: SpriteAtlas<TImage>;
 }
 
@@ -74,8 +78,9 @@ export function createGameSprites<TImage>(images: GameImages<TImage>): GameSprit
   });
 
   const city = (time: GameMode): readonly BackgroundLayer<TImage>[] =>
-    BACKGROUNDS[time].map(({ id, layer, width, height }) => ({
+    BACKGROUNDS[time].map(({ id, layer, top, width, height }) => ({
       layer,
+      top,
       atlas: { image: images[id], frames: [{ x: 0, y: 0, width, height }] },
     }));
 

@@ -61,8 +61,11 @@ async function writeAtlas(atlas: AtlasPlan): Promise<void> {
     .toFile(join(PATHS.output, atlasFile(atlas.name)));
 }
 
+/** A layer of the city, cut to the band of the world it paints (#281). */
 async function writeBackground(background: BackgroundPlan): Promise<void> {
+  const { top, width, height } = background;
   await sharp(rasterize(cityLayerSvg(background.time, background.layer)))
+    .extract({ left: 0, top, width, height })
     .webp(SETTINGS.webp)
     .toFile(join(PATHS.output, backgroundFile(background)));
 }

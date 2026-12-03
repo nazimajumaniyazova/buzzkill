@@ -98,14 +98,20 @@ const SPRITES: GameSprites<string> = {
 
 const WORLD = { width: 1280, height: 720 };
 
+/** The image of a layer of the city: the band of the world it paints, `height` rows tall. */
+const band = (image: string, height: number) => ({
+  image,
+  frames: [{ x: 0, y: 0, width: 1280, height }],
+});
+
 /** A day city of three layers, as the generated manifest gives them. */
 const CITY: GameSprites<string> = {
   ...SPRITES,
   backgrounds: {
     day: [
-      { layer: 'sky', atlas: atlas('day-sky', 1) },
-      { layer: 'far', atlas: atlas('day-far', 1) },
-      { layer: 'near', atlas: atlas('day-near', 1) },
+      { layer: 'sky', top: 0, atlas: band('day-sky', 720) },
+      { layer: 'far', top: 400, atlas: band('day-far', 320) },
+      { layer: 'near', top: 475, atlas: band('day-near', 245) },
     ],
     night: [],
   },
@@ -323,13 +329,13 @@ describe('the city behind the run', () => {
     createGameDrawer(renderer, CITY).render(sim.state, 0.5);
 
     // 100.5 ticks in: the near layer moves a pixel a tick, the far one a quarter of that. Each
-    // scrolling layer is drawn twice, so it tiles across the screen.
+    // scrolling layer is drawn twice, so it tiles across the screen, and only in its band (#281).
     expect(calls.slice(1, -1)).toEqual([
       ['sprite', 'day-sky', 0, 0, 0, WORLD],
-      ['sprite', 'day-far', 0, -25.125, 0, WORLD],
-      ['sprite', 'day-far', 0, 1254.875, 0, WORLD],
-      ['sprite', 'day-near', 0, -100.5, 0, WORLD],
-      ['sprite', 'day-near', 0, 1179.5, 0, WORLD],
+      ['sprite', 'day-far', 0, -25.125, 400, { width: 1280, height: 320 }],
+      ['sprite', 'day-far', 0, 1254.875, 400, { width: 1280, height: 320 }],
+      ['sprite', 'day-near', 0, -100.5, 475, { width: 1280, height: 245 }],
+      ['sprite', 'day-near', 0, 1179.5, 475, { width: 1280, height: 245 }],
     ]);
   });
 
@@ -676,8 +682,8 @@ describe('the objects of a frame (#280)', () => {
     drawer.render(sim.state, 0.5);
     const second = new Set(handed.splice(0));
 
-    // The city's layers share one, the hero and the insects one, the rest one.
-    expect(first.size).toBeLessThanOrEqual(3);
+    // Each layer of the city has its own (#281), the hero and the insects share one, the rest one.
+    expect(first.size).toBeLessThanOrEqual(CITY.backgrounds.day.length + 2);
     expect(second).toEqual(first);
     for (const options of second) {
       expect(first.has(options)).toBe(true);

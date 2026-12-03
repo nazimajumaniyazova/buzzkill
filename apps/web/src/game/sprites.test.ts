@@ -132,10 +132,12 @@ describe('game assets and sprites', () => {
       for (const { id, url } of layers) {
         expect(GAME_ASSETS[id]).toEqual({ kind: 'image', url });
       }
-      expect(sprites.backgrounds[time]).toEqual(
-        layers.map(({ id, layer }) => ({
+      // Each image is the band of the world its layer paints, which starts `top` rows down (#281).
+      expect(sprites.backgrounds[time]).toStrictEqual(
+        layers.map(({ id, layer, top, height }) => ({
           layer,
-          atlas: { image: id, frames: [{ x: 0, y: 0, width: 1280, height: 720 }] },
+          top,
+          atlas: { image: id, frames: [{ x: 0, y: 0, width: 1280, height }] },
         })),
       );
     }
