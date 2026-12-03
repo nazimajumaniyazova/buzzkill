@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Waits for Vercel's preview of the commit $SHA and writes its address to $GITHUB_OUTPUT as `url`
-# (#286). Vercel reports a preview only through the commit's status, whose link is its dashboard;
-# the preview's own address is in the summary of its "Vercel Preview Comments" check.
+# Waits for Vercel's preview of the commit $SHA of the pull request $PR and writes its address to
+# $GITHUB_OUTPUT as `url` (#286). Vercel reports a preview only through the commit's status, whose
+# link is its dashboard. The preview's own address is in Vercel's comment on the pull request, and
+# sometimes in the summary of its "Vercel Preview Comments" check, which does not always carry it.
 set -euo pipefail
 
 for _ in $(seq 1 60); do
@@ -9,9 +10,14 @@ for _ in $(seq 1 60); do
     --jq '[.statuses[] | select(.context == "Vercel")][0].state // ""')
   case "$state" in
     success)
-      host=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" \
-        --jq '.check_runs[] | select(.name == "Vercel Preview Comments") | .output.summary // ""' |
-        grep -oE 'buzzkill-git-[a-z0-9-]+\.vercel\.app' | head -n 1 || true)
+      host=$(
+        {
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login | startswith("vercel")) | .body'
+          gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs" \
+            --jq '.check_runs[] | select(.name == "Vercel Preview Comments") | .output.summary // ""'
+        } | grep -oE 'buzzkill-git-[a-z0-9-]+\.vercel\.app' | head -n 1 || true
+      )
       if [ -n "$host" ]; then
         echo "url=https://$host/" >>"$GITHUB_OUTPUT"
         echo "The preview: https://$host/"

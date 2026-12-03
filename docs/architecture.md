@@ -354,6 +354,18 @@ more time (#114).
   runs at that speed, so the same ticks with the same `dt` come further apart; the simulation, the
   replay and its hash are those of normal speed. The run carries its speed, and only runs at 100 %
   enter the leaderboard of stage 8 (ADR-0014).
+- **Checked by axe, three ways (#308).**
+  - In jsdom, the unit test of every screen, dialog and view runs vitest-axe; jsdom has no layout,
+    so contrast is not checked there.
+  - In Storybook, every story of the design system is an accessibility test (#77).
+  - In the built app, `e2e/accessibility.spec.ts` walks every screen a player reaches without a
+    backend, in the light and the dark theme, and runs axe-core on the real layout once the
+    screen's fade has ended, at WCAG 2.2 A and AA. Lighthouse CI asserts its accessibility score
+    of 1 on every preview (#286). The screen between levels, the victory, the error screen and the
+    boards are left to jsdom: reaching them takes a level, the campaign, a crash or a backend.
+  - The first walk found one violation, of WCAG 2.5.3: the key cap of Escape printed "Esc" in a
+    button named "Escape", which voice control would not match. A key cap now prints only
+    symbols, such as the arrows, and a word only when it is the key's name, as a test holds.
 
 ### Loading on demand
 

@@ -37,7 +37,7 @@ describe('HelpScreen', () => {
       'Move up: ↑Arrow up or W',
       'Move down: ↓Arrow down or S',
       'Shoot: Space or J',
-      'Pause: EscEscape or P',
+      'Pause: Escape or P',
     ]);
     expect(rows('Gamepad')).toEqual([
       'Move up: D-pad up or Left stick',
@@ -54,7 +54,7 @@ describe('HelpScreen', () => {
     expect(rows('In the menus')).toEqual([
       'Move: Tab or ↑↓←→Arrow keys or D-pad or Left stick',
       'Select: Enter or A',
-      'Go back or close a dialog: EscEscape or B',
+      'Go back or close a dialog: Escape or B',
     ]);
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -73,7 +73,7 @@ describe('HelpScreen', () => {
       'Вверх: ↑Стрелка вверх или W',
       'Вниз: ↓Стрелка вниз или S',
       'Стрелять: Пробел или J',
-      'Пауза: EscEscape или P',
+      'Пауза: Escape или P',
     ]);
     expect(rows('Геймпад')[0]).toBe('Вверх: Крестовина вверх или Левый стик');
     expect(rows('Сенсорный экран')[2]).toBe('Стрелять: Удерживайте кнопку справа внизу');

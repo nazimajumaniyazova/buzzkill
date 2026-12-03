@@ -384,19 +384,20 @@ Playwright's Chromium, which `pnpm --filter @buzzkill/web exec playwright instal
 The Lighthouse workflow checks the loading budgets on the Vercel preview of every pull request.
 
 - **The preview.** It waits for Vercel's status of the head commit, up to 10 minutes, and takes the
-  preview's address from the summary of the "Vercel Preview Comments" check: Vercel reports a
-  preview through the commit's status, whose link is its dashboard, and creates no deployment on
-  GitHub.
+  preview's address from Vercel's comment on the pull request, or from the summary of the "Vercel
+  Preview Comments" check, which carries it only at times (#317): Vercel reports a preview through
+  the commit's status, whose link is its dashboard, and creates no deployment on GitHub.
 - **The runs.** `treosh/lighthouse-ci-action` runs Lighthouse three times on the start page with
   its mobile preset (a mid-range phone, 4x CPU, slow 4G, simulated), and judges the median run.
 - **The thresholds,** in `apps/web/lighthouserc.json`, each an error:
 
-  | Audit                 | Threshold    | Budget it checks                     |
-  | --------------------- | ------------ | ------------------------------------ |
-  | LCP                   | 2,000 ms     | Largest Contentful Paint under 2 s   |
-  | CLS                   | 0.1          | Cumulative Layout Shift under 0.1    |
-  | Total Blocking Time   | 200 ms       | INP under 200 ms, as the lab sees it |
-  | The performance score | at least 0.9 | the page as a whole                  |
+  | Audit                   | Threshold    | Budget it checks                        |
+  | ----------------------- | ------------ | --------------------------------------- |
+  | LCP                     | 2,000 ms     | Largest Contentful Paint under 2 s      |
+  | CLS                     | 0.1          | Cumulative Layout Shift under 0.1       |
+  | Total Blocking Time     | 200 ms       | INP under 200 ms, as the lab sees it    |
+  | The performance score   | at least 0.9 | the page as a whole                     |
+  | The accessibility score | 1            | every audit of axe in Lighthouse passes |
 
 - **The reports** stay with the run as its artifact, `lighthouse-results`, reached from the
   pull request's checks, rather than on Lighthouse's public storage.

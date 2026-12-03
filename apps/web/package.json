@@ -37,6 +37,7 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@wasm-audio-decoders/ogg-vorbis": "catalog:",
+    "axe-core": "catalog:",
     "jsdom": "catalog:",
     "sharp": "catalog:",
     "tsx": "catalog:",
