@@ -671,7 +671,7 @@ describe('GameView', () => {
     frames.run(2);
     expect(frames.pending()).toBe(1);
 
-    context.clearRect.mockImplementationOnce(() => {
+    context.drawImage.mockImplementationOnce(() => {
       throw new Error('Drawing failed');
     });
     frames.run(1);

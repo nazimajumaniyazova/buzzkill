@@ -144,6 +144,50 @@ describe('createCanvas2DRenderer', () => {
     expect(calls.at(-1)?.slice(6, 8)).toEqual([10.5, 21]);
   });
 
+  it('snaps both edges of a sprite to whole device pixels, so its size is whole too (#283)', () => {
+    const { context, calls } = createFakeContext();
+    const renderer = createCanvas2DRenderer(context, { width: 1280, height: 720, scale: 1.5 });
+    renderer.beginFrame();
+
+    renderer.drawSprite(ATLAS, 0, 10.2, 20.6, { width: 20.3, height: 9.9 });
+
+    // At scale 1.5: the left edge 15.3 -> 15 device pixels, the right one 45.75 -> 46, so the
+    // sprite is 31 device pixels wide; the top 30.9 -> 31, the bottom 45.75 -> 46, 15 high.
+    const [x, y, width, height] = (calls.at(-1)?.slice(6, 10) ?? []).map(
+      (value) => Math.round(Number(value) * 1.5 * 1e9) / 1e9,
+    );
+    expect([x, y, width, height]).toEqual([15, 31, 31, 15]);
+  });
+
+  it('snaps both edges of a rectangle, and culls one outside the play area (#283)', () => {
+    const { context, calls } = createFakeContext();
+    const renderer = createCanvas2DRenderer(context, { width: 100, height: 100, scale: 2 });
+    renderer.beginFrame();
+
+    renderer.fillRect(10.3, 20.2, 5.4, 4.6, '#fff');
+    renderer.fillRect(100, 0, 10, 10, '#fff');
+    renderer.fillRect(-10, 0, 10, 10, '#fff');
+    renderer.fillRect(0, -10, 10, 10, '#fff');
+    renderer.fillRect(0, 100, 10, 10, '#fff');
+
+    // At scale 2: 20.6 -> 21 and 31.4 -> 31 device pixels across, 40.4 -> 40 and 49.6 -> 50 down.
+    expect(calls.filter(([name]) => name === 'fillRect')).toEqual([
+      ['fillRect', 10.5, 20, 5, 5, { alpha: 1 }],
+    ]);
+    expect(renderer.endFrame()).toEqual({ sprites: 0, culled: 4 });
+  });
+
+  it('leaves the canvas uncleared for a frame that paints every pixel of it (#283)', () => {
+    const { context, calls } = createFakeContext();
+    const renderer = createCanvas2DRenderer(context, { width: 100, height: 100, scale: 2 });
+
+    renderer.beginFrame(undefined, { clear: false });
+    renderer.beginFrame({ x: 10, y: 0, angle: 0, zoom: 1 }, { clear: false });
+
+    expect(calls.filter(([name]) => name === 'clearRect')).toEqual([]);
+    expect(calls.filter(([name]) => name === 'setTransform')).toHaveLength(3);
+  });
+
   it('culls sprites entirely outside the play area and counts them', () => {
     const { context, calls } = createFakeContext();
     const renderer = createCanvas2DRenderer(context, { width: 100, height: 100 });

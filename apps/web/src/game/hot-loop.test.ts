@@ -30,11 +30,13 @@ import { createGameSprites, type GameImages } from './sprites';
  * sampling heap profiler counts it (#280).
  *
  * The drawing makes no objects of its own. What V8 still counts is mostly its own: numbers it
- * boxes on the heap where they cross a call. That was about 5,630 bytes a frame of this scene when
- * the limit was set, against about 7,840 before #280, when every sprite took an object of its
- * own; one object per entity again adds about 2,100.
+ * boxes on the heap where they cross a call. That was about 5,630 bytes a frame of this scene after
+ * #280, against about 7,840 before, when every sprite took an object of its own. Putting both
+ * edges of every sprite on whole device pixels (#283) boxes two numbers more a sprite, about 1,090
+ * bytes a frame, for a third more frames a second where the canvas is drawn in software. One object
+ * per entity again would add about 2,100 to the 6,720 of then.
  */
-const ALLOWED_BYTES_PER_FRAME = 6500;
+const ALLOWED_BYTES_PER_FRAME = 7500;
 
 /** Frames before the measurement, for V8 to optimize the frame, and frames measured: 50 s each. */
 const WARM_UP_FRAMES = 3000;

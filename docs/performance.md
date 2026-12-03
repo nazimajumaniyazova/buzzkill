@@ -190,8 +190,9 @@ kind for the whole run, rather than one for every sprite, every frame, and walks
 by index rather than with `for…of`.
 
 `src/game/hot-loop.test.ts` plays the same campaign in Node, warms it up for 3,000 frames and
-samples the heap over the next 3,000. It fails above 6,500 bytes a frame: the frame made about
-7,840 before and makes about 5,630 now, and one object per entity again would add about 2,100.
+samples the heap over the next 3,000. It fails above 7,500 bytes a frame: the frame made about
+7,840 before and about 5,630 after, and one object per entity again would add about 2,100. Whole
+pixels (#283) added about 1,090 of boxed numbers, which the limit allows.
 
 | Measured                             | Before (`ac35433`) | After    |
 | ------------------------------------ | ------------------ | -------- |
@@ -254,11 +255,9 @@ lossy WebP at the same quality. They are smaller too, 49.0 kB for the seven inst
 With the GPU, the frame was cheap before and stays so; in software, the desktop now holds the
 8 ms budget, and the throttled profile runs at twice the rate, still short of 60.
 
-- **What is left, and waits.** The clear and the sky are two passes over every pixel, and the sky
-  is opaque (its image has no alpha channel), so the clear is not needed under it. Leaving it out
-  measured 31.8 frames a second instead of 23.9 on the same profile. It needs a change to the
-  engine's renderer, whose sources are part of the game's version (ADR-0009): every stored replay
-  would stop playing, so it waits for a change to the simulation that has to happen anyway.
+- **What was left.** The clear and the sky are two passes over every pixel, and the sky is
+  opaque (its image has no alpha channel), so the clear is not needed under it. That needed a
+  change to the engine's renderer, made with #283 (below).
 - **Not done: one canvas for the city.** The layers scroll at five speeds, so no two of them can be
   drawn into one image once; a canvas per layer at the screen's size would cost memory for what
   the bands already save.
@@ -270,6 +269,42 @@ With the GPU, the frame was cheap before and stays so; in software, the desktop 
 The numbers are in [`performance/baseline-software.json`](performance/baseline-software.json),
 [`performance/after-281-software.json`](performance/after-281-software.json) and
 [`performance/after-281.json`](performance/after-281.json).
+
+### Whole pixels, and no clear under the sky (#283)
+
+The renderer put the top-left corner of a sprite on a whole device pixel, but not its size: a
+sprite 50.4 pixels wide was filtered across a fraction of a pixel, which costs time where the
+canvas is drawn in software, and blurs pixel art. Now both edges of every sprite and rectangle land
+on whole device pixels, so the size does too. Rectangles outside the play area are skipped and
+counted with the culled sprites; text never is, since its size would need a measurement every
+frame, and the game draws no text on the canvas.
+
+The frame also leaves out the clear of the canvas when its city starts with a sky over the whole
+world (`beginFrame(camera, { clear: false })`): the sky's image has no alpha channel, which a test
+of the asset pipeline holds, so it paints every pixel of the last frame over.
+
+| Measured, 60 s of the campaign       | After #281 | Whole pixels, no clear |
+| ------------------------------------ | ---------- | ---------------------- |
+| Software, throttled: frames a second | 23.9       | 32.3                   |
+| Software, throttled: median frame    | 32.8 ms    | 24.5 ms                |
+| Software, throttled: 95th percentile | 59.9 ms    | 38.8 ms                |
+| Software, desktop: 95th percentile   | 6.7 ms     | 6.2 ms                 |
+| GPU, throttled: 95th percentile      | 3.2 ms     | 3.2 ms                 |
+| GPU, desktop: 95th percentile        | 0.3 ms     | 0.4 ms                 |
+
+Without the whole sizes, the clear alone took the throttled profile to 26.8 frames a second: most
+of the gain is the sizes, which no longer make the browser filter the images.
+
+- **The cost.** Two more numbers a sprite cross a call, which V8 boxes on the heap: about 1,090
+  bytes a frame in `hot-loop.test.ts`, whose limit rose from 6,500 to 7,500 bytes; one object per
+  entity again would still pass it.
+- **The game's version changed.** The renderer is part of the engine's sources, which the version
+  hashes (ADR-0009). Every run stored before plays no more from its link, which says it was played
+  on another version; the boards keep its record. The owner chose this on 2026-12-03, for the
+  whole pixels and the clear together, so the version changed once.
+
+The numbers are in [`performance/after-283-software.json`](performance/after-283-software.json)
+and [`performance/after-283.json`](performance/after-283.json).
 
 ### Measuring again
 

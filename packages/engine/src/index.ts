@@ -99,6 +99,7 @@ export {
   type Canvas2DRendererOptions,
   type Context2DLike,
   createCanvas2DRenderer,
+  type FrameOptions,
   type Renderer,
   type RenderStats,
   type SpriteOptions,
