@@ -384,9 +384,9 @@ Playwright's Chromium, which `pnpm --filter @buzzkill/web exec playwright instal
 The Lighthouse workflow checks the loading budgets on the Vercel preview of every pull request.
 
 - **The preview.** It waits for Vercel's status of the head commit, up to 10 minutes, and takes the
-  preview's address from the summary of the "Vercel Preview Comments" check: Vercel reports a
-  preview through the commit's status, whose link is its dashboard, and creates no deployment on
-  GitHub.
+  preview's address from Vercel's comment on the pull request, or from the summary of the "Vercel
+  Preview Comments" check, which carries it only at times (#317): Vercel reports a preview through
+  the commit's status, whose link is its dashboard, and creates no deployment on GitHub.
 - **The runs.** `treosh/lighthouse-ci-action` runs Lighthouse three times on the start page with
   its mobile preset (a mid-range phone, 4x CPU, slow 4G, simulated), and judges the median run.
 - **The thresholds,** in `apps/web/lighthouserc.json`, each an error:
