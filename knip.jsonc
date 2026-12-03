@@ -16,8 +16,8 @@
       "project": ["src/**/*.ts", "scripts/*.ts"],
     },
     "packages/config": {
-      "entry": [],
-      "project": ["game-version/*.ts"],
+      "entry": ["audit/cli.ts"],
+      "project": ["audit/*.ts", "game-version/*.ts"],
     },
     "packages/engine": {
       "project": ["src/**/*.ts"],

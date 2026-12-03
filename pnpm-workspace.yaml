@@ -77,6 +77,13 @@ catalog:
   # runs on
   esbuild: ~0.28.2
 
+# Patched releases of tools' dependencies, ahead of the tools themselves (#315). Each reaches only
+# development: ws through Vitest's browser mode, cross-spawn through ESLint. Remove once the tools
+# depend on these releases.
+overrides:
+  'ws@>=8.0.0 <8.23.0': ^8.23.0
+  'cross-spawn@>=7.0.0 <7.1.0': ^7.1.0
+
 peerDependencyRules:
   allowedVersions:
     # Both plugins work with ESLint 10 (verified by running the full lint); their package.json
