@@ -57,6 +57,16 @@ export function measureAssets(
   return { total, files: count, budget, over: total > budget };
 }
 
+/**
+ * Vite's `build.assetsInlineLimit`: never inline a file of the game's own, under `src/assets`, as a
+ * `data:` URL in the code, whatever its size. The game's loader fetches each of them, and the
+ * content security policy lets a fetch reach only the page's own origin (ADR-0019); a layer of the
+ * city cut to its band can fall under the 4 kB limit (#281). Other files keep Vite's limit.
+ */
+export function inlineAsset(filePath: string): false | undefined {
+  return /[\\/]src[\\/]assets[\\/]/.test(filePath) ? false : undefined;
+}
+
 /** One line for the build log, in kilobytes of 1000 bytes like Vite's own report. */
 export function formatAssetReport(report: AssetReport, kind: AssetKind = 'game'): string {
   const kilobytes = (bytes: number): string => `${(bytes / 1000).toFixed(1)} kB`;
@@ -66,8 +76,8 @@ export function formatAssetReport(report: AssetReport, kind: AssetKind = 'game')
 
 /**
  * Reports the size of the game's assets after every build and fails the build above the budget,
- * so CI and the preview deploys stop a pull request that makes the game heavier than agreed. A
- * file under Vite's inline limit becomes part of the code and is not counted here.
+ * so CI and the preview deploys stop a pull request that makes the game heavier than agreed. The
+ * game's own files are never inlined (`inlineAsset`), so each of them is counted here.
  */
 export function assetBudget(budget = ASSET_BUDGET, musicBudget = MUSIC_BUDGET): Plugin {
   const encoder = new TextEncoder();

@@ -1,6 +1,13 @@
-import type { Renderer, RenderStats, SpriteAtlas, SpriteOptions } from '@buzzkill/engine';
+import type {
+  FrameRect,
+  Renderer,
+  RenderStats,
+  SpriteAtlas,
+  SpriteOptions,
+} from '@buzzkill/engine';
 import {
   animationFrame,
+  type GameMode,
   type GameRenderer,
   type GameView,
   isBossEnraged,
@@ -121,6 +128,14 @@ export function createGameDrawer<TImage>(
   // The layers are drawn at the world's size.
   const worldSize = { width: renderer.width, height: renderer.height };
   const box = { width: 0, height: 0 };
+  // The size of each layer's band of the city, one object per layer for the whole run (#281). The
+  // layers are in world pixels, so a band is as tall in the world as in its image, a single frame.
+  const bandsOf = (mode: GameMode): readonly SpriteOptions[] =>
+    sprites.backgrounds[mode].map(({ atlas }) => ({
+      width: worldSize.width,
+      height: (atlas.frames[0] as FrameRect).height,
+    }));
+  const bands = { day: bandsOf('day'), night: bandsOf('night') };
   const scaled = { width: 0, height: 0 };
   const tinted = { width: 0, height: 0, tint: FLASH.color, tintAmount: 0 };
   /** `box` at `width` x `height`. */
@@ -204,19 +219,20 @@ export function createGameDrawer<TImage>(
       spriteEffects.begin(view);
       const pace = reducedMotion() ? REDUCED_PARALLAX : 1;
       const city = sprites.backgrounds[view.mode];
-      // eslint-disable-next-line @typescript-eslint/prefer-for-of -- no iterator in a frame (#280)
       for (let index = 0; index < city.length; index += 1) {
         // In bounds: `index` counts the layers of the city.
-        const { layer, atlas } = city[index] as (typeof city)[number];
+        const { layer, top, atlas } = city[index] as (typeof city)[number];
+        // Only the band of the world the layer paints, not the clear rows around it (#281).
+        const band = bands[view.mode][index] as SpriteOptions;
         const speed = PARALLAX[layer] * pace;
         if (speed === 0) {
-          renderer.drawSprite(atlas, 0, 0, 0, worldSize);
+          renderer.drawSprite(atlas, 0, 0, top, band);
           continue;
         }
         // Drawn twice, one width apart, so the layer tiles across the screen.
         const x = parallaxOffset(time, worldSize.width, speed);
-        renderer.drawSprite(atlas, 0, x, 0, worldSize);
-        renderer.drawSprite(atlas, 0, x + worldSize.width, 0, worldSize);
+        renderer.drawSprite(atlas, 0, x, top, band);
+        renderer.drawSprite(atlas, 0, x + worldSize.width, top, band);
       }
       effects.drawBack(renderer);
 

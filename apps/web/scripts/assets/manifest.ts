@@ -77,7 +77,7 @@ export function renderManifest(plan: AssetPlan): string {
     '',
     '/**',
     ' * The layers of the city for each time of day, back to front, in world pixels: the id of each',
-    ' * image, its layer and its URL.',
+    ' * image, its layer, its URL, and the band of the world it paints, `top` rows down (#281).',
     ' */',
     'export const BACKGROUNDS = {',
   );
@@ -86,7 +86,7 @@ export function renderManifest(plan: AssetPlan): string {
     for (const background of plan.backgrounds.filter((b) => b.time === time)) {
       const id = backgroundId(background);
       lines.push(
-        `    { id: '${id}', layer: '${background.layer}', url: ${camel(id)}, width: ${String(background.width)}, height: ${String(background.height)} },`,
+        `    { id: '${id}', layer: '${background.layer}', url: ${camel(id)}, top: ${String(background.top)}, width: ${String(background.width)}, height: ${String(background.height)} },`,
       );
     }
     lines.push('  ],');
