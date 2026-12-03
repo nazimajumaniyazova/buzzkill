@@ -15,12 +15,15 @@ export interface Renderer<TImage> {
   /**
    * Clears the canvas and starts counting the frame's draws. The frame is drawn through `camera`,
    * moved, turned and zoomed about the center of the play area, such as by a screen shake (#157);
-   * without one, as it is.
+   * without one, as it is. A frame that paints every pixel with something opaque first, such as a
+   * sky, leaves the clear out with `{ clear: false }`: where the browser draws the canvas in
+   * software, a clear is a pass over every pixel (#283).
    */
-  beginFrame(camera?: Camera): void;
+  beginFrame(camera?: Camera, frame?: FrameOptions): void;
   /**
    * Draws frame `frame` of `atlas` with its top-left corner at (`x`, `y`). Size defaults to the
-   * frame's size. A sprite entirely outside the play area is skipped.
+   * frame's size. Its edges land on whole device pixels, and a sprite entirely outside the play
+   * area is skipped (#283).
    */
   drawSprite(
     atlas: SpriteAtlas<TImage>,
@@ -31,7 +34,8 @@ export interface Renderer<TImage> {
   ): void;
   /**
    * Fills a rectangle, at an opacity from 0 to 1 (1 by default): health bars, warnings and
-   * particles (#156).
+   * particles (#156). Its edges land on whole device pixels, and a rectangle entirely outside the
+   * play area is skipped (#283).
    */
   fillRect(
     x: number,
@@ -41,6 +45,10 @@ export interface Renderer<TImage> {
     color: string,
     alpha?: number,
   ): void;
+  /**
+   * Draws text at (`x`, `y`), snapped to a whole device pixel. It is never culled: its size would
+   * need a measurement every frame, and the game draws no text on the canvas.
+   */
   drawText(text: string, x: number, y: number, style: TextStyle): void;
   /** Ends the frame and returns its counts. The object is reused by the next frame. */
   endFrame(): RenderStats;
@@ -69,10 +77,16 @@ export interface TextStyle {
   readonly baseline?: 'top' | 'middle' | 'alphabetic' | 'bottom';
 }
 
+/** How a frame begins. */
+export interface FrameOptions {
+  /** Whether to clear the canvas first; `true` by default. */
+  readonly clear?: boolean;
+}
+
 export interface RenderStats {
   /** Sprites drawn in the frame. */
   readonly sprites: number;
-  /** Sprites skipped because they were outside the play area. */
+  /** Sprites and rectangles skipped because they were outside the play area. */
   readonly culled: number;
 }
 
@@ -160,9 +174,11 @@ export function createCanvas2DRenderer<TImage>(
       assertScale(value);
       scale = value;
     },
-    beginFrame(camera) {
+    beginFrame(camera, frame) {
       context.setTransform(scale, 0, 0, scale, 0, 0);
-      context.clearRect(0, 0, width, height);
+      if (frame?.clear ?? true) {
+        context.clearRect(0, 0, width, height);
+      }
       if (
         camera !== undefined &&
         (camera.x !== 0 || camera.y !== 0 || camera.angle !== 0 || camera.zoom !== 1)
@@ -199,6 +215,12 @@ export function createCanvas2DRenderer<TImage>(
         stats.culled += 1;
         return;
       }
+      // Both edges on whole device pixels, so the size is whole too and the image is never
+      // filtered across a pixel's fraction (#283).
+      const left = snap(x);
+      const upper = snap(y);
+      const snappedWidth = snap(x + drawWidth) - left;
+      const snappedHeight = snap(y + drawHeight) - upper;
       const alpha = spriteOptions?.alpha ?? 1;
       if (alpha !== 1) {
         context.globalAlpha = alpha;
@@ -207,8 +229,8 @@ export function createCanvas2DRenderer<TImage>(
       const tintAmount = spriteOptions?.tintAmount ?? 1;
       if (tint !== undefined && tintAmount > 0 && tintBuffer !== undefined) {
         // The frame at its size on screen in device pixels, its own pixels then painted over.
-        const bufferWidth = Math.ceil(drawWidth * scale);
-        const bufferHeight = Math.ceil(drawHeight * scale);
+        const bufferWidth = Math.round(snappedWidth * scale);
+        const bufferHeight = Math.round(snappedHeight * scale);
         tintBuffer.ensureSize(bufferWidth, bufferHeight);
         const buffer = tintBuffer.context;
         buffer.setTransform(1, 0, 0, 1, 0, 0);
@@ -238,10 +260,10 @@ export function createCanvas2DRenderer<TImage>(
           0,
           bufferWidth,
           bufferHeight,
-          snap(x),
-          snap(y),
-          drawWidth,
-          drawHeight,
+          left,
+          upper,
+          snappedWidth,
+          snappedHeight,
         );
       } else {
         context.drawImage(
@@ -250,10 +272,10 @@ export function createCanvas2DRenderer<TImage>(
           rect.y,
           rect.width,
           rect.height,
-          snap(x),
-          snap(y),
-          drawWidth,
-          drawHeight,
+          left,
+          upper,
+          snappedWidth,
+          snappedHeight,
         );
       }
       if (alpha !== 1) {
@@ -262,11 +284,18 @@ export function createCanvas2DRenderer<TImage>(
       stats.sprites += 1;
     },
     fillRect(x, y, rectWidth, rectHeight, color, alpha = 1) {
+      if (x >= width || y >= height || x + rectWidth <= 0 || y + rectHeight <= 0) {
+        stats.culled += 1;
+        return;
+      }
       context.fillStyle = color;
       if (alpha !== 1) {
         context.globalAlpha = alpha;
       }
-      context.fillRect(snap(x), snap(y), rectWidth, rectHeight);
+      // Both edges on whole device pixels, as a sprite's (#283).
+      const left = snap(x);
+      const upper = snap(y);
+      context.fillRect(left, upper, snap(x + rectWidth) - left, snap(y + rectHeight) - upper);
       if (alpha !== 1) {
         context.globalAlpha = 1;
       }

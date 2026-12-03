@@ -31,12 +31,15 @@ function createFakeRenderer() {
   const handed: object[] = [];
   /** The camera of each frame, copied: the drawer may hand out the same object every frame. */
   const cameras: Camera[] = [];
+  /** Whether each frame began with a clear of the canvas. */
+  const clears: boolean[] = [];
   const renderer: Renderer<string> = {
     width: 1280,
     height: 720,
     setScale: () => undefined,
-    beginFrame: (camera) => {
+    beginFrame: (camera, frame) => {
       cameras.push({ ...(camera ?? IDENTITY_CAMERA) });
+      clears.push(frame?.clear ?? true);
       calls.push(['beginFrame']);
     },
     drawSprite: (atlas: SpriteAtlas<string>, frame, x, y, options) => {
@@ -60,7 +63,7 @@ function createFakeRenderer() {
       return { sprites: 0, culled: 0 };
     },
   };
-  return { renderer, calls, cameras, handed };
+  return { renderer, calls, cameras, handed, clears };
 }
 
 const atlas = (image: string, frames: number) =>
@@ -337,6 +340,17 @@ describe('the city behind the run', () => {
       ['sprite', 'day-near', 0, -100.5, 475, { width: 1280, height: 245 }],
       ['sprite', 'day-near', 0, 1179.5, 475, { width: 1280, height: 245 }],
     ]);
+  });
+
+  it('leaves the clear to the sky, which paints every pixel of the world (#283)', () => {
+    const city = createFakeRenderer();
+    const none = createFakeRenderer();
+
+    createGameDrawer(city.renderer, CITY).render(sim.state, 0);
+    createGameDrawer(none.renderer, SPRITES).render(sim.state, 0);
+
+    expect(city.clears).toEqual([false]);
+    expect(none.clears).toEqual([true]);
   });
 
   it('moves the city at a quarter of its pace under reduced motion', () => {
