@@ -1,6 +1,6 @@
 # ADR-0008: The game in a Web Worker with OffscreenCanvas
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-03
 - **Deciders:** Nazima Jumaniyazova
 
@@ -101,8 +101,15 @@ and the headless engine keeps a move possible.
 
 ## Decision
 
-Pending the owner's choice.
+**Option C**, chosen by the owner on 2026-12-03: the game stays on the main thread, and the
+conditions above say when to look again.
 
 ## Consequences
 
-To be written with the decision.
+- **Nothing to build.** No worker, no message protocol, no second path for older browsers.
+- **The headless engine stays headless.** `packages/game` keeps no DOM, the renderer keeps working
+  on `Context2DLike`, and the loop's host keeps visibility optional, so a later move stays possible.
+- **The work of stage 9 goes where the numbers point:** the drawing in software (#281, #283) and
+  the allocations of a frame (#280).
+- **The conditions to look again** are checked with `pnpm measure`, which records the main
+  thread's work a frame on every profile, and with the INP of `docs/performance.md`.
