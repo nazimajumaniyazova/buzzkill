@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.5...v0.48.0) (2026-12-03)
+
+
+### Features
+
+* **web:** serve a strict content security policy ([#318](https://github.com/nazimajumaniyazova/buzzkill/issues/318)) ([6c4b280](https://github.com/nazimajumaniyazova/buzzkill/commit/6c4b28008ac0dd4ce3f290e9382c45836665e668)), closes [#314](https://github.com/nazimajumaniyazova/buzzkill/issues/314)
+
 ## [0.47.5](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.4...v0.47.5) (2026-12-03)
 
 
