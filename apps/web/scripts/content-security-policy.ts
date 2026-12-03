@@ -6,14 +6,34 @@ import { backendConfig } from '../src/backend/config';
 type BuildEnv = Readonly<Record<string, unknown>>;
 
 /**
- * The content security policy of a build (ADR-0019): the page may connect to its own origin, to
- * the build's Supabase project and to the analytics host, and nowhere else. A host is listed only
- * when the app itself would use it: the same checks decide, so a preview without a backend and a
- * build without a website id allow neither.
+ * What every build allows, before `connect-src` (#314): nothing by default, and each kind of file
+ * the app loads from its own origin only. Scripts and stylesheets are the build's files, so no
+ * inline script or style and no `eval`; the game's images arrive by `fetch` and its music in an
+ * `<audio>` element; no plugin, no `<base>` and no form sent anywhere. `frame-ancestors`, which a
+ * meta tag cannot carry, is a header of `vercel.json`.
+ */
+const STRICT = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "media-src 'self'",
+  "font-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+];
+
+/**
+ * The content security policy of a build (ADR-0019, #314): everything from the app's own origin
+ * only, and connections to it, to the build's Supabase project and to the analytics host, and
+ * nowhere else. A host is listed only when the app itself would use it: the same checks decide, so
+ * a preview without a backend and a build without a website id allow neither.
  *
- * Only `connect-src` for now; stage 10 builds the strict policy around it. The game's images and
- * sounds are files of the build, never inlined as `data:` URLs: a fetch of one would be refused,
- * and the end-to-end tests, which play a built game, would fail.
+ * The game's images and sounds are files of the build, never inlined as `data:` URLs
+ * (`inlineAsset`): a fetch of one would be refused, and the end-to-end tests, which play a built
+ * game, would fail.
  */
 export function contentSecurityPolicy(env: BuildEnv): string {
   const sources = ["'self'"];
@@ -24,7 +44,7 @@ export function contentSecurityPolicy(env: BuildEnv): string {
   if (websiteIdOf(env) !== null) {
     sources.push(new URL(ANALYTICS_ENDPOINT).origin);
   }
-  return `connect-src ${sources.join(' ')}`;
+  return [...STRICT, `connect-src ${sources.join(' ')}`].join('; ');
 }
 
 /** The `<meta charset>` of the page: the policy goes right after it. */

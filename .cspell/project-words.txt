@@ -27,6 +27,7 @@ Firestore
 googleapis
 hitbox
 hitboxes
+HSTS
 hypot
 imgproxy
 internetdisconnected
@@ -61,6 +62,7 @@ rasterizing
 resvg
 RGBA
 scroller
+securitypolicyviolation
 Sinestesia
 splitmix
 statechart

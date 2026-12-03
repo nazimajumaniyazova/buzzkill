@@ -10,20 +10,39 @@ const BACKEND = {
 
 const WEBSITE = { VITE_UMAMI_WEBSITE_ID: '6f1c2a40-8d3e-4b5f-9a7c-0e1d2c3b4a59' };
 
+/** What every build allows, before `connect-src` (#314). */
+const STRICT =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; " +
+  "font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+/** The policy of a build that may connect to `sources`. */
+const policyWith = (sources: string): string => `${STRICT}; connect-src ${sources}`;
+
 describe('contentSecurityPolicy', () => {
+  it('allows nothing but what the app loads, each from its own origin (#314)', () => {
+    const directives = contentSecurityPolicy({}).split('; ');
+
+    expect(directives[0]).toBe("default-src 'none'");
+    // No inline script or style, no eval, no plugin, no base or form to another site.
+    expect(directives.join(' ')).not.toMatch(/unsafe-|data:|blob:|\*/);
+    expect(directives).toContain("script-src 'self'");
+    expect(directives).toContain("object-src 'none'");
+    expect(directives).toContain("base-uri 'none'");
+  });
+
   it('lets a build without a backend or analytics connect only to its own origin', () => {
-    expect(contentSecurityPolicy({})).toBe("connect-src 'self'");
+    expect(contentSecurityPolicy({})).toBe(policyWith("'self'"));
   });
 
   it("adds the backend's own origin, and no other project", () => {
     expect(contentSecurityPolicy(BACKEND)).toBe(
-      "connect-src 'self' https://abcdefghijklmnop.supabase.co",
+      policyWith("'self' https://abcdefghijklmnop.supabase.co"),
     );
   });
 
   it('adds the analytics host only for a build that counts', () => {
     expect(contentSecurityPolicy({ ...BACKEND, ...WEBSITE })).toBe(
-      "connect-src 'self' https://abcdefghijklmnop.supabase.co https://gateway.umami.is",
+      policyWith("'self' https://abcdefghijklmnop.supabase.co https://gateway.umami.is"),
     );
   });
 
@@ -34,10 +53,10 @@ describe('contentSecurityPolicy', () => {
         VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
         VITE_UMAMI_WEBSITE_ID: 'not-a-website',
       }),
-    ).toBe("connect-src 'self'");
+    ).toBe(policyWith("'self'"));
     expect(
       contentSecurityPolicy({ ...BACKEND, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_secret_key' }),
-    ).toBe("connect-src 'self'");
+    ).toBe(policyWith("'self'"));
   });
 
   it('allows the local stack of `pnpm db:start` over plain HTTP', () => {
@@ -46,7 +65,7 @@ describe('contentSecurityPolicy', () => {
         VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
         VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_key',
       }),
-    ).toBe("connect-src 'self' http://127.0.0.1:54321");
+    ).toBe(policyWith("'self' http://127.0.0.1:54321"));
   });
 });
 
