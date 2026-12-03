@@ -1,0 +1,43 @@
+name: Lighthouse
+
+# Lighthouse CI on the Vercel preview of every pull request (#286, ADR-0010), with the loading
+# budgets of docs/performance.md as thresholds: LCP, CLS, Total Blocking Time as the lab's
+# stand-in for INP, and the performance score. Three runs, judged by the median one.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  # To read Vercel's status of the commit and the check that names the preview.
+  statuses: read
+  checks: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Wait for the preview of this commit
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/preview-url.sh
+
+      - name: Run Lighthouse on the preview
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+        with:
+          urls: ${{ steps.preview.outputs.url }}
+          configPath: ./apps/web/lighthouserc.json
+          runs: 3
+          # The reports stay with the run, as its artifact, rather than on public storage.
+          uploadArtifacts: true
