@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.4](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.3...v0.47.4) (2026-12-03)
+
+
+### Performance
+
+* **web:** draw each layer of the city only in the band it paints ([#300](https://github.com/nazimajumaniyazova/buzzkill/issues/300)) ([9de8b26](https://github.com/nazimajumaniyazova/buzzkill/commit/9de8b26df5845b123f693bb718e5d6671880e5eb)), closes [#281](https://github.com/nazimajumaniyazova/buzzkill/issues/281)
+
 ## [0.47.3](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.2...v0.47.3) (2026-12-01)
 
 
