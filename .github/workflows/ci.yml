@@ -223,3 +223,26 @@ jobs:
 
       - name: Build
         run: pnpm build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+
+      # The bundle's budgets (#285): the sizes of main stay in the Actions cache, saved by every push
+      # to main, so a pull request shows how much each chunk changed against the latest of them.
+      - name: Restore the bundle sizes of main
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bundle-sizes.json
+          key: bundle-sizes-main-${{ github.sha }}
+          restore-keys: |
+            bundle-sizes-main-
+
+      - name: Check the bundle budgets
+        run: >-
+          pnpm --filter @buzzkill/web budget
+          --main "$GITHUB_WORKSPACE/bundle-sizes.json"
+          --write "$GITHUB_WORKSPACE/bundle-sizes.json"
+
+      - name: Keep the bundle sizes of main
+        if: github.event_name == 'push' && hashFiles('bundle-sizes.json') != ''
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: bundle-sizes.json
+          key: bundle-sizes-main-${{ github.sha }}

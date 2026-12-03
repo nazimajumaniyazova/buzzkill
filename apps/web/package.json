@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "assets": "tsx scripts/assets/build.ts",
+    "budget": "tsx scripts/bundle/check-budget.ts",
     "build": "vite build",
     "dev": "vite",
     "measure": "tsx scripts/measure/measure.ts",

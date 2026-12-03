@@ -133,7 +133,8 @@ const bytesOf = (node: SamplingNode): number =>
   node.children.reduce((total, child) => total + bytesOf(child), node.selfSize);
 
 describe('a frame of the game', () => {
-  it('allocates no more than V8 itself does, once warm (#280)', async () => {
+  // 6,000 frames take about 1.5 s alone, and several times that beside the other tests.
+  it('allocates no more than V8 itself does, once warm (#280)', { timeout: 60_000 }, async () => {
     const { game, frame } = campaign();
     for (let index = 0; index < WARM_UP_FRAMES; index += 1) {
       frame();
