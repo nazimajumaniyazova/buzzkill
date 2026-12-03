@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 import { expect, type Page } from '@playwright/test';
@@ -5,8 +6,12 @@ import type * as AxeCore from 'axe-core';
 
 const require = createRequire(import.meta.url);
 
-/** axe-core's script for the browser, from the release in the lockfile (#308). */
-const AXE_SCRIPT = require.resolve('axe-core/axe.min.js');
+/**
+ * axe-core's script for the browser, from the release in the lockfile (#308). It is evaluated
+ * through the DevTools Protocol rather than added as a `<script>`, which the page's content
+ * security policy refuses, as it should (#314).
+ */
+const AXE_SCRIPT = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 /** The WCAG levels the game answers to: A and AA of 2.0, 2.1 and 2.2. */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -29,7 +34,7 @@ export async function expectAccessible(page: Page, screen: string): Promise<void
       ),
   );
   if (!(await page.evaluate(() => 'axe' in window))) {
-    await page.addScriptTag({ path: AXE_SCRIPT });
+    await page.evaluate(AXE_SCRIPT);
   }
   const violations = await page.evaluate(async (tags) => {
     // The script above defines `axe` on the window, typed by axe-core's own declarations.

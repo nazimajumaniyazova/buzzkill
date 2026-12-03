@@ -163,3 +163,26 @@ after the charset of `index.html` (`apps/web/scripts/content-security-policy.ts`
 - **What a meta tag cannot do.** It cannot carry `frame-ancestors` or a report address. The
   headers of `vercel.json` already refuse framing, and stage 10 decides how the strict policy is
   delivered.
+
+## Amendment, 2026-12-04: the strict policy (#314)
+
+The meta tag now carries the whole policy: `default-src 'none'`, then scripts, stylesheets,
+images, media, fonts and the manifest from the app's own origin only, no plugin (`object-src`),
+no `<base>` and no form sent anywhere, and `connect-src` as above. No `'unsafe-inline'` and no
+`'unsafe-eval'`: the build has no inline script or style, and nothing in it evaluates a string.
+
+- **Still a meta tag.** The reasons above hold: `connect-src` follows each build's environment,
+  which a header of `vercel.json` cannot. A header and a meta tag would both apply, each narrowing
+  the other, so a header with the rest of the policy would also have to name every host.
+- **A header for what a meta tag cannot carry.** `vercel.json` sends
+  `Content-Security-Policy: frame-ancestors 'none'` beside `X-Frame-Options: DENY`, and
+  `Cross-Origin-Opener-Policy` and `Cross-Origin-Resource-Policy`, both `same-origin`.
+- **HSTS** comes from Vercel itself on every `*.vercel.app` address: `max-age=63072000;
+includeSubDomains; preload`, checked on production on 2026-12-04. A header of our own would
+  only repeat it.
+- **No report address.** A meta tag cannot carry one, and the game has no endpoint to receive
+  reports; the end-to-end tests listen for `securitypolicyviolation` instead, play a run under the
+  policy with none, and check that a script written into the page does not run.
+- **The tests' own scripts.** The accessibility checks evaluate axe-core through the DevTools
+  Protocol, which the policy does not govern, rather than adding it as a `<script>`, which the
+  policy refuses.

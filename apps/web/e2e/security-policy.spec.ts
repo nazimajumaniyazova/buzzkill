@@ -1,10 +1,16 @@
 import { expect, type Page, test } from '@playwright/test';
 
 /**
- * The content security policy of the built app (ADR-0019, amendment of 2026-11-25). A build
- * without a backend or analytics may connect only to its own origin, and a run needs nothing
- * else: every image, sound and chunk of the game comes from the app.
+ * The content security policy of the built app (ADR-0019, #314). Everything comes from the app's
+ * own origin, and a build without a backend or analytics connects only to it: a run needs nothing
+ * else. No inline script runs.
  */
+
+/** The policy of a build without a backend or analytics. */
+const POLICY =
+  "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; " +
+  "font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; " +
+  "form-action 'none'; connect-src 'self'";
 
 /** Collects the policy's refusals from the first script of the page on, as "directive URL". */
 async function violationsOf(page: Page): Promise<string[]> {
@@ -35,7 +41,7 @@ test.describe('the content security policy', { tag: '@mouse' }, () => {
 
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute(
       'content',
-      "connect-src 'self'",
+      POLICY,
     );
 
     await page.getByRole('button', { name: 'Play' }).click();
@@ -51,5 +57,20 @@ test.describe('the content security policy', { tag: '@mouse' }, () => {
     );
     expect(probe).toBe('refused');
     await expect.poll(() => violations).toEqual(['connect-src https://analytics.invalid/api/send']);
+  });
+
+  test('runs no script written into the page', async ({ page }) => {
+    const violations = await violationsOf(page);
+    await page.goto('/');
+
+    const ran = await page.evaluate(() => {
+      const script = document.createElement('script');
+      script.textContent = "document.body.dataset['injected'] = 'yes';";
+      document.head.append(script);
+      return document.body.dataset['injected'] === 'yes';
+    });
+
+    expect(ran).toBe(false);
+    await expect.poll(() => violations).toEqual(['script-src-elem inline']);
   });
 });
