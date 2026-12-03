@@ -52,14 +52,33 @@ they came from. Each event is one request from the game's own code, and the page
 from another site. Nothing is counted under Do Not Track or Global Privacy Control, or in
 development and preview builds.
 
+## Performance
+
+The game holds budgets of speed on a mid-range phone, stood in for by Chromium with its CPU slowed
+four times, and measures them the same way every time on a pinned scene (`pnpm --filter
+@buzzkill/web measure`):
+
+| Budget                                 | Limit  | Today                     |
+| -------------------------------------- | ------ | ------------------------- |
+| Frames a second on the throttled phone | 60     | 60                        |
+| Update plus render, 95th percentile    | 8 ms   | 0.4 ms; 3.2 ms throttled  |
+| JavaScript and CSS before Play, gzip   | 150 kB | 116.8 kB, checked in CI   |
+| Largest Contentful Paint, slow 4G      | 2 s    | 1.46 s; Lighthouse 1.84 s |
+| Cumulative Layout Shift                | 0.1    | 0                         |
+
+Where a browser draws the canvas without the GPU, stage 9 took the throttled phone from 12.9 to
+32.3 frames a second by drawing the city only where it paints and every sprite on whole pixels.
+Two ideas were measured and dropped: grouping the draws by atlas, and moving the game into a Web
+Worker (ADR-0008). The details are in [docs/performance.md](docs/performance.md).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md): C4 diagrams, dependency rules between the packages, runtime
   data flow, what exists today.
 - [Architecture Decision Records](docs/adr/README.md): the decisions and the alternatives rejected.
 - [ASSETS.md](ASSETS.md): the source, author and license of every file the game ships.
-- [Performance](docs/performance.md): the budgets and how they are checked; so far the size limits
-  of the files and of the game's assets.
+- [Performance](docs/performance.md): the budgets, how each is measured and checked, and every
+  optimization of stage 9 with its numbers before and after.
 - [Assets](docs/assets.md): every image and sound the game uses, how the files are made and the
   2023 files they replaced.
 - [Contributing](CONTRIBUTING.md): how to run the project locally and how changes get in.

@@ -1,23 +1,76 @@
 # Performance
 
 The budgets the project holds itself to and how each is checked. The size limits came first, with
-the game's assets (#135). Stage 9 adds the budgets of speed below (#277), then measures them before
-and after each optimization.
+the game's assets (#135). Stage 9 added the budgets of speed (#277), measured them before and after
+each optimization, and sums them up first.
+
+## Stage 9, before and after (#287)
+
+Every budget, measured before any optimization and as the stage ends, on 60 s of the golden
+campaign. Before: `ac35433` on 2026-12-01 with the GPU, `27a6c70` on 2026-12-03 in software.
+After: the branch of #303 over `9de8b26` on 2026-12-03, merged as `0fa8d45`; the loading numbers
+are production's at the same time.
+
+| Budget, profile                                  | Limit      | Before                     | After                        |
+| ------------------------------------------------ | ---------- | -------------------------- | ---------------------------- |
+| Frames a second, GPU, throttled                  | 60         | 60.0                       | 60.0                         |
+| Work of a frame, GPU, desktop, 95th percentile   | 8 ms       | 0.7 ms                     | 0.4 ms                       |
+| Work of a frame, GPU, throttled, 95th percentile | 8 ms       | 3.3 ms                     | 3.2 ms                       |
+| Frames a second, software, throttled             | (60)       | 12.9                       | 32.3                         |
+| Work of a frame, software, desktop, 95th pct.    | (8 ms)     | 14.1 ms                    | 6.2 ms                       |
+| The shell before Play, gzip                      | 150 kB     | 116.8 kB                   | 116.8 kB                     |
+| LCP of the start page, throttled on slow 4G      | 2 s        | none reported              | 1.46 s                       |
+| LCP in Lighthouse, mobile, median of three       | 2 s        | (not run)                  | 1.84 s                       |
+| Total Blocking Time in Lighthouse                | 200 ms     | (not run)                  | 0 ms                         |
+| CLS of the start page                            | 0.1        | 0                          | 0                            |
+| Allocated a second, GPU, desktop                 | no objects | 430 kB, objects in drawing | 364 kB, none of them objects |
+
+The budgets were set for the GPU, where every one now holds; the software rows, in brackets, are
+for a browser that draws the canvas without one, where the stage gained most.
+
+| Change                                      | Measured effect                                                                       | Kept |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- | ---- |
+| Debug overlay at `?debug=1` (#278)          | a tool, 1.0 kB gzip only at that address                                              | yes  |
+| `pnpm measure` on a pinned scene (#279)     | the measurements above, repeatable                                                    | yes  |
+| No objects in a frame (#280)                | 7,840 to 5,630 bytes a frame in Node; the total a second in Chromium within its noise | yes  |
+| The city drawn in its bands (#281)          | software, throttled: 12.9 to 23.9 frames a second                                     | yes  |
+| Draws grouped by atlas (#282)               | at most a part of 0.9 ms, and it would change which sprite is in front                | no   |
+| Whole pixels, no clear under the sky (#283) | software, throttled: 23.9 to 32.3 frames a second                                     | yes  |
+| The game in a Web Worker (ADR-0008, #284)   | at most 3.2 ms of the main thread's work to move                                      | no   |
+| Bundle budgets in CI (#285)                 | a guard: every chunk within a fifth of its size                                       | yes  |
+| Lighthouse CI on every preview (#286)       | a guard: a score of 0.99 at its first run                                             | yes  |
+| The start page's paints counted (#291)      | LCP from none reported to under 2 s                                                   | yes  |
+
+- **ADR-0004's trigger to revisit the renderer** is a frame over 8 ms on the reference desktop or
+  under 60 FPS on the throttled phone, once the city is pre-rendered, the draws batched and the
+  off-screen culled; the batching was measured and dropped (#282). On the GPU, neither: 0.4 ms and
+  60 FPS. In software, the throttled profile runs
+  at 32.3, but a WebGL renderer such as PixiJS would be drawn in software too on that browser, so
+  it would not help there. Canvas 2D stays.
+- **What is left.** A frame still allocates about 364 kB a second: numbers V8 boxes on the heap
+  where they cross a call, such as those the particles' `emit` takes from the RNG, and the
+  positions handed to the canvas. Its CPU profile shows no function thrown back out of optimized
+  code, and writing numbers into fields allocates nothing in Chromium, so only fewer calls would
+  remove them. The collector takes 10 to 65 ms in a minute of play, and no frame drops for it.
+- **What the version cost.** #283 changed the engine's renderer, which the game's version hashes
+  (ADR-0009): runs stored before 2026-12-03 play no more from their links.
+
+The short version is in the README.
 
 ## Budgets of speed
 
 A budget that does not say how it is measured cannot fail, so each one names its machine, its tool
 and the issue that checks it. ADR-0004 and ADR-0002 set the numbers.
 
-| Budget                                     | Limit                                                | Today (#279)                                           | Measured by                                  | Checked by                               |
-| ------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------- | ---------------------------------------- |
-| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                                 | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
-| Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.7 ms; 3.3 ms throttled                               | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
-| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                            | `vite build`                                 | CI on every pull request (#285)          |
-| Largest Contentful Paint of the start page | under 2 s                                            | 1.72 s throttled on slow 4G (#291)                     | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
-| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | 128 ms for a click on Play, throttled                  | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
-| Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                                      | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
-| Allocations in the hot loop after warm-up  | none                                                 | about 430 kB a second; drawing makes no objects (#280) | `pnpm measure`; the Memory panel by hand     | `hot-loop.test.ts` (#280)                |
+| Budget                                     | Limit                                                | Today (#287)                                        | Measured by                                  | Checked by                               |
+| ------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------- | -------------------------------------------- | ---------------------------------------- |
+| A steady frame rate on a mid-range phone   | 60 FPS: at most 1 % of frames dropped over 60 s      | 60.0 FPS, none dropped                              | `pnpm measure`, the throttled profile        | the script, by hand per stage            |
+| Update plus render                         | 8 ms a frame at the 95th percentile                  | 0.4 ms; 3.2 ms throttled                            | `pnpm measure`, the reference desktop        | the script, and the debug overlay (#278) |
+| The shell before a run: JavaScript and CSS | 150 kB gzip                                          | 116.8 kB: 111.7 JS, 5.1 CSS                         | `vite build`                                 | CI's Build job (#285)                    |
+| Largest Contentful Paint of the start page | under 2 s                                            | 1.46 s throttled on slow 4G; 1.84 s in Lighthouse   | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Interaction to Next Paint                  | under 200 ms; in the lab, Total Blocking Time 200 ms | a click on Play under 200 ms; 0 ms of blocking time | `pnpm measure`; Lighthouse, mobile; DevTools | Lighthouse CI (#286), the INP by hand    |
+| Cumulative Layout Shift of the start page  | under 0.1                                            | 0                                                   | `pnpm measure`; Lighthouse, mobile           | Lighthouse CI on the preview (#286)      |
+| Allocations in the hot loop after warm-up  | none                                                 | no objects; 364 kB a second of V8's numbers (#280)  | `pnpm measure`; the Memory panel by hand     | `hot-loop.test.ts` (#280)                |
 
 ### The machines
 
