@@ -354,6 +354,12 @@ more time (#114).
   runs at that speed, so the same ticks with the same `dt` come further apart; the simulation, the
   replay and its hash are those of normal speed. The run carries its speed, and only runs at 100 %
   enter the leaderboard of stage 8 (ADR-0014).
+- **Focus follows the screen (#310).** The button that changes the screen leaves the page with it,
+  so `useScreenFocus` in `src/screen-focus.ts` moves focus to the new screen's heading, or to the
+  game's region during a run and to the replay's while one plays. Dialogs take focus themselves
+  (`showModal()`), and a screen that loads on demand is waited for. `e2e/keyboard.spec.ts` goes
+  through the menus, a run, its pause and end and the replay with Tab, Enter and Escape alone, and
+  checks where focus lands at each step. The help screen's "In the menus" tells players the keys.
 - **Checked by axe, three ways (#308).**
   - In jsdom, the unit test of every screen, dialog and view runs vitest-axe; jsdom has no layout,
     so contrast is not checked there.
