@@ -1,4 +1,5 @@
 import type {
+  FrameOptions,
   FrameRect,
   Renderer,
   RenderStats,
@@ -136,6 +137,17 @@ export function createGameDrawer<TImage>(
       height: (atlas.frames[0] as FrameRect).height,
     }));
   const bands = { day: bandsOf('day'), night: bandsOf('night') };
+  // The sky's image has no alpha channel (the asset pipeline's test says so), so a city that starts
+  // with a sky over the whole world leaves nothing of the last frame to clear.
+  const coversWorld = (mode: GameMode): FrameOptions => {
+    const sky = sprites.backgrounds[mode][0];
+    const covers =
+      sky?.layer === 'sky' &&
+      sky.top === 0 &&
+      (sky.atlas.frames[0] as FrameRect).height >= worldSize.height;
+    return { clear: !covers };
+  };
+  const skyCovers = { day: coversWorld('day'), night: coversWorld('night') };
   const scaled = { width: 0, height: 0 };
   const tinted = { width: 0, height: 0, tint: FLASH.color, tintAmount: 0 };
   /** `box` at `width` x `height`. */
@@ -209,7 +221,8 @@ export function createGameDrawer<TImage>(
       }
       const { world, tick } = view;
       const time = tick + alpha;
-      renderer.beginFrame(shake.advance(time));
+      // An opaque sky over the whole world paints every pixel, so the canvas needs no clear (#283).
+      renderer.beginFrame(shake.advance(time), skyCovers[view.mode]);
 
       // Ticks simulated since the last frame: a shot sheds its trail once for each.
       const newTicks =

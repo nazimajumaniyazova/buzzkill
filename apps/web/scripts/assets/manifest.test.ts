@@ -49,6 +49,15 @@ describe('the generated assets', () => {
     expect(buildings.every(({ top, height }) => top > 360 && top + height === 720)).toBe(true);
   });
 
+  it.each(plan.backgrounds.filter(({ layer }) => layer === 'sky').map(backgroundFile))(
+    'include %s without an alpha channel, so a frame need not clear the canvas under it (#283)',
+    async (file) => {
+      const { hasAlpha } = await sharp(join(PATHS.output, file)).metadata();
+
+      expect(hasAlpha).toBe(false);
+    },
+  );
+
   it.each(plan.backgrounds.map((background) => [backgroundFile(background), background] as const))(
     'include %s as a WebP image of its band of the world',
     async (file, background) => {
