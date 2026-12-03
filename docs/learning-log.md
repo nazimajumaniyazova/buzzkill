@@ -468,3 +468,48 @@ the tests of the repository grew from 1460 to 1831._
 - **Result:** The analytics module and its wiring cost 0.5 kB gzipped in the main chunk. The README
   says what is counted and that nothing personal is. The balancing section waits for the account
   and its first numbers.
+
+## Stage 9 — Performance
+
+_The stage ran from 2026-12-01 to 2026-12-03: 12 pull requests (#288 to #306) and 5 releases
+(v0.47.0 to v0.47.4), and the tests of the repository grew from 1846 to 1890. The three answers
+are the owner's; the STAR draft below is facts gathered from the pull requests and from
+`docs/performance.md`._
+
+### What did I learn?
+
+### What was hard?
+
+### What would I do differently?
+
+### STAR stories
+
+#### ADR-0008: The game in a Web Worker with OffscreenCanvas
+
+- **Situation:** The plan reserved ADR-0008 for an experiment: run the simulation or the rendering
+  in a Web Worker with `OffscreenCanvas`, so the main thread stays free for input and the shell,
+  and keep it only if measurements show a gain. The whole run lived on the main thread, and the
+  engine was already headless, ready for such a move.
+- **Task:** Decide with numbers rather than expectations whether the move pays for its cost: a
+  message protocol for input, the HUD, events, audio, haptics, the achievements, the analytics,
+  the replay view and the debug overlay, with Web Audio and the Gamepad API left in the window.
+- **Action:** First the measurements the stage needed anyway:
+  - budgets written down with how each is measured (#277), a debug overlay (#278);
+  - `pnpm measure`, which plays the golden campaign in Chromium with the GPU, paced to 60 Hz, and
+    in software, and records each frame's work (#279).
+
+  The main thread's work at the 95th percentile came to 0.3 ms on the desktop and 3.2 ms with the
+  CPU slowed four times, a fifth of a frame at most; in software, the frame was the canvas's
+  drawing, which a worker would move but not speed up, and the simulation costs 3.4 µs a tick. Of
+  three options (move the game, build a prototype first, keep the main thread with conditions to
+  look again), the owner chose the last (2026-12-03), with three triggers: a frame's work above
+  8 ms on the GPU, INP above 200 ms during a run, or a feature that needs the main thread while
+  playing.
+
+- **Result:** No worker and no protocol to maintain; the work went where the numbers pointed. In
+  software, drawing the city only in the band each layer paints (#281) and every sprite on whole
+  pixels without a clear under the opaque sky (#283) took the throttled phone from 12.9 to 32.3
+  frames a second, and the desktop's 95th percentile from 14.1 to 6.2 ms. With the GPU, every
+  budget held from the start and still does: 60 FPS, 0.4 ms a frame, LCP 1.46 s on slow 4G and
+  1.84 s in Lighthouse, whose check runs on every preview (#286). Grouping the draws by atlas was
+  measured and dropped as well (#282).
