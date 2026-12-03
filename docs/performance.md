@@ -61,11 +61,10 @@ drawer, so the update is the difference; the panel writes its numbers four times
   percentile rather than the mean, since a stutter is what a player sees. The canvas hands part of
   its drawing to the GPU after the call returns, so the Performance panel's frames check the
   number.
-- **150 kB.** Everything the start page loads before Play: the main chunk and the stylesheet, as
-  Vite reports them in gzip. The game's chunk, the boards and the backend's client load later and
-  get budgets of their own in #285, from their sizes today: the game 23.5 kB, the boards 13.5 kB,
-  the backend's client 57.8 kB and the replays 0.6 kB. Vercel serves Brotli, which is smaller, so
-  gzip is the stricter measure. The stylesheet is 5.1 kB of the shell (ADR-0005).
+- **150 kB.** Everything the start page loads before Play: the main chunk and the stylesheet, in
+  gzip. The other chunks load later and have budgets of their own (below). Vercel serves Brotli,
+  which is smaller, so gzip is the stricter measure. The stylesheet is 5.1 kB of the shell
+  (ADR-0005).
 - **The Core Web Vitals.** Google's thresholds of "good". LCP and CLS come from Lighthouse's
   mobile run of the start page. INP needs real interactions, so the lab checks Total Blocking Time
   instead, under the same 200 ms, and INP is read by hand from the Performance panel while playing.
@@ -74,6 +73,29 @@ drawer, so the update is the difference; the panel writes its numbers four times
 - **No allocations.** After warm-up, a frame of the game makes no objects, so the garbage
   collector has as little as can be to pause for. JavaScript cannot promise none at all: V8 boxes
   some numbers on the heap by itself, which the budget leaves to it (#280).
+
+## The bundle's budgets (#285)
+
+CI's Build job checks the JavaScript and CSS of every build against these, in gzip at level 9, and
+fails above one, or for a new chunk that has none. Each lazy chunk's budget was set on 2026-12-02
+about a fifth above its size then, so a change that makes one grow says so in its pull request.
+
+| Chunk           | What it holds                                       | Budget | Size on 2026-12-02 |
+| --------------- | --------------------------------------------------- | ------ | ------------------ |
+| shell           | the main chunk and the stylesheet, before Play      | 150 kB | 115.6 kB           |
+| `game-chunk`    | the run: the game, the engine, the drawing, the HUD | 30 kB  | 23.9 kB            |
+| `dist`          | supabase-js, named by Vite after its entry's folder | 70 kB  | 57.2 kB            |
+| `BackendBoards` | the boards and the profile, with TanStack Query     | 16 kB  | 13.3 kB            |
+| `replays`       | reading a stored replay                             | 2 kB   | 0.6 kB             |
+| `debug-overlay` | the overlay of `?debug=1`                           | 2 kB   | 1.0 kB             |
+
+The job's summary shows a table of every chunk against main: every push to main keeps its sizes in
+the Actions cache, and a pull request reads the latest. `pnpm --filter @buzzkill/web budget`
+checks the last local build the same way.
+
+A chunk that needs more gets it in a pull request that says why, in `BUDGETS` of
+`apps/web/scripts/bundle/budget.ts` and in the table above; the shell's 150 kB comes from
+ADR-0004 and changes only with it. A new chunk gets a budget there before it can merge.
 
 ## Baseline (#279)
 
