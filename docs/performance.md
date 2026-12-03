@@ -391,12 +391,13 @@ The Lighthouse workflow checks the loading budgets on the Vercel preview of ever
   its mobile preset (a mid-range phone, 4x CPU, slow 4G, simulated), and judges the median run.
 - **The thresholds,** in `apps/web/lighthouserc.json`, each an error:
 
-  | Audit                 | Threshold    | Budget it checks                     |
-  | --------------------- | ------------ | ------------------------------------ |
-  | LCP                   | 2,000 ms     | Largest Contentful Paint under 2 s   |
-  | CLS                   | 0.1          | Cumulative Layout Shift under 0.1    |
-  | Total Blocking Time   | 200 ms       | INP under 200 ms, as the lab sees it |
-  | The performance score | at least 0.9 | the page as a whole                  |
+  | Audit                   | Threshold    | Budget it checks                        |
+  | ----------------------- | ------------ | --------------------------------------- |
+  | LCP                     | 2,000 ms     | Largest Contentful Paint under 2 s      |
+  | CLS                     | 0.1          | Cumulative Layout Shift under 0.1       |
+  | Total Blocking Time     | 200 ms       | INP under 200 ms, as the lab sees it    |
+  | The performance score   | at least 0.9 | the page as a whole                     |
+  | The accessibility score | 1            | every audit of axe in Lighthouse passes |
 
 - **The reports** stay with the run as its artifact, `lighthouse-results`, reached from the
   pull request's checks, rather than on Lighthouse's public storage.

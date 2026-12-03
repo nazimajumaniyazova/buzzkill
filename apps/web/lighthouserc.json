@@ -14,7 +14,8 @@
           "error",
           { "maxNumericValue": 200, "aggregationMethod": "median-run" }
         ],
-        "categories:performance": ["error", { "minScore": 0.9, "aggregationMethod": "median-run" }]
+        "categories:performance": ["error", { "minScore": 0.9, "aggregationMethod": "median-run" }],
+        "categories:accessibility": ["error", { "minScore": 1, "aggregationMethod": "median-run" }]
       }
     }
   }

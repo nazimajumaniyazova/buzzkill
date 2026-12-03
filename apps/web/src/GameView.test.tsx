@@ -18,6 +18,7 @@ import {
 } from '@buzzkill/game';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 
 import type { Analytics } from './analytics/analytics';
 import { AnnouncerProvider, createAnnouncer } from './announcer';
@@ -230,6 +231,14 @@ describe('GameView', () => {
     // Every frame starts with the sky of the day city, still, over the whole world.
     expect(context.drawImage).toHaveBeenCalledWith(image, 0, 0, 1280, 720, 0, 0, 1280, 720);
     expect(onEvent).not.toHaveBeenCalled();
+  });
+
+  it('runs with no axe violation: the canvas, its fallback text and the HUD (#308)', async () => {
+    const frames = installFrames();
+    const { container } = renderView();
+    frames.run(3);
+
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it('shows the numbers of the debug overlay at ?debug=1 (#278)', async () => {

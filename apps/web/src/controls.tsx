@@ -6,14 +6,15 @@ import { useI18n } from './i18n/i18n';
 
 /**
  * What is printed on the cap of a key, where that differs from its name. The print is the same
- * in every language, like the keys themselves; the name comes from the dictionary.
+ * in every language, like the keys themselves; the name comes from the dictionary. Only symbols:
+ * a printed word, such as "Esc", is a visible label, which a button named after the key must
+ * contain for voice control to find it (WCAG 2.5.3, #308), so such a key prints its name.
  */
 export const KEY_SYMBOLS: Readonly<Partial<Record<string, string>>> = {
   ArrowUp: '↑',
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
-  Escape: 'Esc',
 };
 
 type KeyNames = Messages['keys'];

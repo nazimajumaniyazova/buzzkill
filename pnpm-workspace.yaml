@@ -56,6 +56,8 @@ catalog:
   # End-to-end tests of the built app (#153); the same release as `playwright`, so CI installs
   # one Chromium for both
   '@playwright/test': ^1.65.0
+  # The accessibility checks of the built app's screens (#308), the release vitest-axe brings
+  axe-core: ^4.14.0
   # CSS Modules (ADR-0005): typed class names for tsc, unused-class and token-name checks
   '@css-modules-kit/codegen': ^1.4.1
   '@css-modules-kit/stylelint-plugin': ^1.4.1
