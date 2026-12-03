@@ -220,6 +220,15 @@ The Lighthouse workflow checks the loading budgets on the Vercel preview of ever
 Lighthouse simulates its throttling from a fast run, so its numbers differ from those of
 `pnpm measure`, which slows the browser itself; each is compared only with its own kind.
 
+Its first run, on the preview of #299 on 2026-12-03, judged by the median of three:
+
+| Run                   | Score | FCP      | LCP      | Total Blocking Time | CLS |
+| --------------------- | ----- | -------- | -------- | ------------------- | --- |
+| The median            | 0.99  | 1,387 ms | 1,840 ms | 0 ms                | 0   |
+| The first, still cold | 0.82  | 1,689 ms | 2,078 ms | 642 ms              | 0   |
+
+The LCP is within 160 ms of its budget, the closest of the four.
+
 ## Size limits
 
 | What                                    | Limit                 | Today                                                | Checked by                                                                                |
