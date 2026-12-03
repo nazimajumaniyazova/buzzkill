@@ -245,3 +245,28 @@ merges minor and patch updates of dev tooling itself once CI is green. New relea
 after three days in the wild. Major updates, and every TypeScript update, wait for a review. Do not
 edit `pnpm-lock.yaml` by hand; `pnpm install` keeps it in sync with the catalog in
 `pnpm-workspace.yaml`.
+
+### The audit
+
+CI's Quality job runs `pnpm deps:audit`, which reads `pnpm audit` for the whole workspace and the
+production dependencies alone (#315):
+
+- **It fails** on a high or critical advisory in a production dependency of a package that
+  reaches players: `apps/web`, `packages/engine`, `packages/game`, `packages/ui` or
+  `packages/server`.
+- **It reports** every other advisory in the job's summary: moderate ones, and those that reach
+  only the tools, such as ESLint or Vitest, or `packages/config`, whose test presets nothing that
+  ships imports.
+
+When it fails, or reports something worth fixing:
+
+1. Update the package if a patched release fits its range: `pnpm update <package> --recursive`.
+2. If only a tool depends on it and the tool has not caught up, pin the patched release of the
+   same major version under `overrides` in `pnpm-workspace.yaml`, with a comment that says which
+   tool needs it and when to remove it.
+3. If no patched release exists, or it is a major version the tool cannot take, record in the pull
+   request why the advisory does not reach players, and leave it to Renovate's security alerts.
+
+On 2026-12-04, `ws` and `cross-spawn` were pinned that way, and three moderate advisories of
+`minimatch` and `glob` were left: they reach only ESLint and Storybook's docgen plugin, and their
+fixes are new major versions those tools do not take yet.

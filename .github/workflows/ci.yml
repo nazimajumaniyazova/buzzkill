@@ -85,6 +85,11 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck ${{ github.event_name == 'pull_request' && '--affected' || '' }}
 
+      # Known advisories of the dependencies (#315): a high or critical one in a dependency the game
+      # ships fails; the rest are listed in the job's summary.
+      - name: Audit the dependencies
+        run: pnpm deps:audit
+
   tests:
     name: Tests
     runs-on: ubuntu-latest

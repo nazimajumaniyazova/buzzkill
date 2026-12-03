@@ -13,6 +13,7 @@
     "db:start": "supabase db start",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local --schema public > apps/web/src/backend/database.gen.ts",
+    "deps:audit": "pnpm --filter @buzzkill/config audit:deps",
     "dev": "turbo run dev --filter=@buzzkill/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

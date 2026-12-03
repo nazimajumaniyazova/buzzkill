@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["game-version", "vitest", "vitest.config.ts"]
+  "include": ["audit", "game-version", "vitest", "vitest.config.ts"]
 }
