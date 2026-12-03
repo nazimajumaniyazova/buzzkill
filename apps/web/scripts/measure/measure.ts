@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
 import { join } from 'node:path';
-import { argv, env, stdout } from 'node:process';
+import { argv, env, stderr, stdout } from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
@@ -97,6 +97,8 @@ const { values: options } = parseArgs({
   options: {
     label: { type: 'string', default: 'baseline' },
     site: { type: 'string', default: 'https://buzzkill-five.vercel.app' },
+    // `software` stands in for a device whose browser cannot draw the canvas on its GPU (#281).
+    renderer: { type: 'string', default: 'gpu' },
   },
 });
 
@@ -265,15 +267,24 @@ async function main(): Promise<void> {
   });
   const url = `http://localhost:${String(PORT)}/`;
   // The full Chromium in its new headless mode draws with the machine's GPU, as players' browsers
-  // do; Playwright's default headless shell draws the canvas in software (SwiftShader).
-  const browser = await chromium.launch({ channel: 'chromium' });
+  // do; Playwright's default headless shell draws the canvas in software (SwiftShader), as a
+  // browser without GPU rasterization does.
+  if (options.renderer !== 'gpu' && options.renderer !== 'software') {
+    throw new Error(`--renderer is gpu or software, not ${options.renderer}`);
+  }
+  const browser = await chromium.launch(options.renderer === 'gpu' ? { channel: 'chromium' } : {});
   try {
     const results = [];
     for (const profile of PROFILES) {
       stdout.write(`Measuring the ${profile.name} profile…
 `);
       const frames = await measureFrames(browser, url, profile, run);
-      const load = await measureLoad(browser, options.site, profile);
+      // The site is reached over the real network; when it fails, the frames still count.
+      const load = await measureLoad(browser, options.site, profile).catch((error: unknown) => {
+        stderr.write(`Loading ${options.site} failed, so its numbers are left out: ${String(error)}
+`);
+        return null;
+      });
       results.push({ profile: profile.name, title: profile.title, ...frames, load });
     }
     const report = {
@@ -284,6 +295,7 @@ async function main(): Promise<void> {
       site: options.site,
       machine: `${cpus()[0]?.model ?? 'unknown CPU'}, ${String(Math.round(totalmem() / 2 ** 30))} GB`,
       chromium: browser.version(),
+      renderer: options.renderer,
       scene: 'golden replay campaign-easy-night-female-11, from 10 s for 60 s',
       chunks,
       profiles: results.map(({ works, trace, ...rest }) => ({
