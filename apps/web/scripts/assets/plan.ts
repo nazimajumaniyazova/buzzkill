@@ -10,6 +10,7 @@ import {
   WORLD_SIZE,
 } from '@buzzkill/art';
 import type { GameSound } from '@buzzkill/game';
+import { Resvg } from '@resvg/resvg-js';
 
 import { type PackedAtlas, packShelves } from './pack';
 
@@ -88,6 +89,11 @@ export interface AtlasPlan extends PackedAtlas<SpriteName> {
 export interface BackgroundPlan {
   readonly time: TimeOfDay;
   readonly layer: CityLayer;
+  /**
+   * The band of the world the layer paints, in world pixels: its image starts `top` rows down and
+   * is `height` rows tall, the world's width wide. The rows above and below are clear (#281).
+   */
+  readonly top: number;
   readonly width: number;
   readonly height: number;
   /** SHA-256 of the settings and the layer's SVG. */
@@ -109,9 +115,10 @@ export interface AssetPlan {
 }
 
 /**
- * Decides what the pipeline makes, without rasterizing or encoding anything: the layout of each
- * atlas and a hash of every output's input. The manifest test runs it in CI to check that the
- * committed files are up to date. `readSound` returns the bytes of a file under `assets-src/sounds`.
+ * Decides what the pipeline makes, without encoding anything: the layout of each atlas, the band
+ * each layer of the city paints, and a hash of every output's input. Finding the bands rasterizes
+ * the layers once, in about 0.1 s. The manifest test runs it in CI to check that the committed
+ * files are up to date. `readSound` returns the bytes of a file under `assets-src/sounds`.
  */
 export function planAssets(readSound: (source: string) => Uint8Array): AssetPlan {
   const atlases = entries(ATLAS_SPRITES).map(([name, sprites]): AtlasPlan => {
@@ -131,7 +138,7 @@ export function planAssets(readSound: (source: string) => Uint8Array): AssetPlan
     layers.map((layer): BackgroundPlan => ({
       time,
       layer,
-      ...WORLD_SIZE,
+      ...paintedBand(cityLayerSvg(time, layer)),
       input: createHash('sha256')
         .update(JSON.stringify(SETTINGS))
         .update(cityLayerSvg(time, layer))
@@ -146,6 +153,32 @@ export function planAssets(readSound: (source: string) => Uint8Array): AssetPlan
   }));
 
   return { atlases, backgrounds, sounds };
+}
+
+/**
+ * The rows of the world that a layer's SVG paints, from the first with any pixel not clear to the
+ * last. Most layers of the city are a strip, the buildings at the bottom or the clouds at the top;
+ * a frame then draws that strip rather than the whole screen, mostly clear (#281).
+ */
+function paintedBand(svg: string): { top: number; width: number; height: number } {
+  const { width, height, pixels } = new Resvg(svg, { font: { loadSystemFonts: false } }).render();
+  const painted = (row: number): boolean => {
+    for (let x = 0; x < width; x += 1) {
+      if (pixels[(row * width + x) * 4 + 3] !== 0) {
+        return true;
+      }
+    }
+    return false;
+  };
+  let top = 0;
+  while (top < height - 1 && !painted(top)) {
+    top += 1;
+  }
+  let bottom = height - 1;
+  while (bottom > top && !painted(bottom)) {
+    bottom -= 1;
+  }
+  return { top, width: WORLD_SIZE.width, height: bottom - top + 1 };
 }
 
 /** `Object.entries` that keeps the key type of a record whose keys are all known. */

@@ -274,21 +274,21 @@ export const SPRITES = {
 
 /**
  * The layers of the city for each time of day, back to front, in world pixels: the id of each
- * image, its layer and its URL.
+ * image, its layer, its URL, and the band of the world it paints, `top` rows down (#281).
  */
 export const BACKGROUNDS = {
   day: [
-    { id: 'city-day-sky', layer: 'sky', url: cityDaySky, width: 1280, height: 720 },
-    { id: 'city-day-clouds', layer: 'clouds', url: cityDayClouds, width: 1280, height: 720 },
-    { id: 'city-day-far', layer: 'far', url: cityDayFar, width: 1280, height: 720 },
-    { id: 'city-day-mid', layer: 'mid', url: cityDayMid, width: 1280, height: 720 },
-    { id: 'city-day-near', layer: 'near', url: cityDayNear, width: 1280, height: 720 },
+    { id: 'city-day-sky', layer: 'sky', url: cityDaySky, top: 0, width: 1280, height: 720 },
+    { id: 'city-day-clouds', layer: 'clouds', url: cityDayClouds, top: 19, width: 1280, height: 231 },
+    { id: 'city-day-far', layer: 'far', url: cityDayFar, top: 401, width: 1280, height: 319 },
+    { id: 'city-day-mid', layer: 'mid', url: cityDayMid, top: 434, width: 1280, height: 286 },
+    { id: 'city-day-near', layer: 'near', url: cityDayNear, top: 475, width: 1280, height: 245 },
   ],
   night: [
-    { id: 'city-night-sky', layer: 'sky', url: cityNightSky, width: 1280, height: 720 },
-    { id: 'city-night-far', layer: 'far', url: cityNightFar, width: 1280, height: 720 },
-    { id: 'city-night-mid', layer: 'mid', url: cityNightMid, width: 1280, height: 720 },
-    { id: 'city-night-near', layer: 'near', url: cityNightNear, width: 1280, height: 720 },
+    { id: 'city-night-sky', layer: 'sky', url: cityNightSky, top: 0, width: 1280, height: 720 },
+    { id: 'city-night-far', layer: 'far', url: cityNightFar, top: 380, width: 1280, height: 340 },
+    { id: 'city-night-mid', layer: 'mid', url: cityNightMid, top: 384, width: 1280, height: 336 },
+    { id: 'city-night-near', layer: 'near', url: cityNightNear, top: 561, width: 1280, height: 159 },
   ],
 } as const;
 

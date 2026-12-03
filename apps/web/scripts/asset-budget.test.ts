@@ -1,7 +1,24 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 
-import { ASSET_BUDGET, formatAssetReport, measureAssets, MUSIC_BUDGET } from './asset-budget';
+import {
+  ASSET_BUDGET,
+  formatAssetReport,
+  inlineAsset,
+  measureAssets,
+  MUSIC_BUDGET,
+} from './asset-budget';
+
+describe('inlineAsset', () => {
+  it("never puts the game's own files into the code, since its loader fetches them (#281)", () => {
+    expect(inlineAsset('/repo/apps/web/src/assets/city-day-far.webp')).toBe(false);
+    expect(inlineAsset(String.raw`C:\repo\apps\web\src\assets\shot.ogg`)).toBe(false);
+  });
+
+  it("leaves any other file to Vite's own limit", () => {
+    expect(inlineAsset('/repo/apps/web/src/icons/check.svg')).toBeUndefined();
+  });
+});
 
 describe('measureAssets', () => {
   it("adds up the game's images and sounds and leaves the code and the styles out", () => {

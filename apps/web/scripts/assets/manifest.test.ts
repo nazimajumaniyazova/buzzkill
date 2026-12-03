@@ -33,8 +33,24 @@ describe('the generated assets', () => {
     },
   );
 
+  it('crop each layer of the city to the rows it paints, the sky whole (#281)', () => {
+    const of = (layers: readonly string[]) =>
+      plan.backgrounds.filter(({ layer }) => layers.includes(layer));
+
+    expect(plan.backgrounds.every(({ width }) => width === 1280)).toBe(true);
+    expect(of(['sky']).map(({ top, height }) => ({ top, height }))).toEqual([
+      { top: 0, height: 720 },
+      { top: 0, height: 720 },
+    ]);
+    // The clouds keep to the upper half; the buildings stand on the bottom and keep it clear.
+    expect(of(['clouds']).every(({ top, height }) => top >= 0 && top + height < 360)).toBe(true);
+    const buildings = of(['far', 'mid', 'near']);
+    expect(buildings).toHaveLength(6);
+    expect(buildings.every(({ top, height }) => top > 360 && top + height === 720)).toBe(true);
+  });
+
   it.each(plan.backgrounds.map((background) => [backgroundFile(background), background] as const))(
-    'include %s as a WebP image of the world size',
+    'include %s as a WebP image of its band of the world',
     async (file, background) => {
       const { format, width, height } = await sharp(join(PATHS.output, file)).metadata();
 
