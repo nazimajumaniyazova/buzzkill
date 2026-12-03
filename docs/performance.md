@@ -164,6 +164,25 @@ Measured on the preview of #296 on 2026-12-01, in
 Both loads stay under the 2 s budget. One load per profile varies by a few hundred milliseconds
 from run to run, which Lighthouse CI's repeated runs will tame (#286).
 
+### Draws by atlas, measured and not done (#282)
+
+ADR-0004 planned to draw the sprites grouped by atlas, so the browser would switch images less.
+The measurements left nothing for it to save:
+
+- **The bound.** With the city not drawn, the whole frame of the campaign took 0.9 ms at the
+  median on the throttled profile in software and 0.8 ms with the GPU: the update, the hero, the
+  insects, the shots, the explosions and the particles together. Grouping the sprites can save at
+  most a part of that, against 24.5 ms for the frame in software (#283) and 3.2 ms at the 95th
+  percentile with the GPU.
+- **The order.** The frame draws the entities in the order of the world, from three atlases:
+  `creatures` (the heroes and the insects), `effects` (shots, explosions and power-ups) and `boss`.
+  Shots, explosions and power-ups cross the hero and the insects; grouping by atlas would put every
+  effect in front of every creature or behind it, changing which is in front where they cross,
+  which the issue rules out. Keeping the order leaves few neighbors of the same atlas to group.
+
+So the draws stay in the order of the world. Should the entities' share of a frame grow, the debug
+overlay (#278) and `pnpm measure` show it first.
+
 ### Allocations (#280)
 
 The drawing of a frame no longer makes objects of its own. It fills one option object of each
