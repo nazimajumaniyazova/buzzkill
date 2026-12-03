@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.5](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.4...v0.47.5) (2026-12-03)
+
+
+### Performance
+
+* **engine:** draw on whole pixels and skip the clear under the sky ([#303](https://github.com/nazimajumaniyazova/buzzkill/issues/303)) ([0fa8d45](https://github.com/nazimajumaniyazova/buzzkill/commit/0fa8d45a1460b0537c941bcb05269f5539b2196f)), closes [#283](https://github.com/nazimajumaniyazova/buzzkill/issues/283)
+
 ## [0.47.4](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.3...v0.47.4) (2026-12-03)
 
 
