@@ -573,6 +573,33 @@ describe('App', () => {
     expect(heading('Buzzkill')).toBeInTheDocument();
   });
 
+  it('moves focus to the heading of each new screen, never leaving it on the page (#310)', async () => {
+    render(<App />);
+
+    click('Play');
+    await waitFor(() => {
+      expect(heading('Choose your hero')).toHaveFocus();
+    });
+    click('Back');
+    await waitFor(() => {
+      expect(heading('Buzzkill')).toHaveFocus();
+    });
+    click('Help');
+    await waitFor(() => {
+      expect(heading('Help')).toHaveFocus();
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(heading('Buzzkill')).toHaveFocus();
+    });
+  });
+
+  it('leaves focus where it is when the page first opens', () => {
+    render(<App />);
+
+    expect(document.body).toHaveFocus();
+  });
+
   it('offers the vibration in the settings only on a device that can vibrate', () => {
     const { unmount } = render(<App />);
     click('Settings');

@@ -39,6 +39,7 @@ import { MenuScreen } from './MenuScreen';
 import { applyMotion, reducesMotion, usePrefersReducedMotion } from './motion';
 import { PauseDialog } from './PauseDialog';
 import { RunOverDialog } from './RunOverDialog';
+import { useScreenFocus } from './screen-focus';
 import { SettingsScreen } from './SettingsScreen';
 import { loadAchievements, saveAchievements } from './state/achievements/progress';
 import { createAchievementsStore } from './state/achievements/store';
@@ -258,6 +259,29 @@ function musicFor(name: AppState['name']): MusicStatus {
  */
 const systemClock = (): Date => new Date();
 
+/**
+ * The name of what is on screen, for the focus to follow (#310): the menu's panel, each other
+ * screen, and the run as one, whose dialogs take focus themselves; its replay is a screen of its own.
+ */
+function screenName(state: AppState): string {
+  switch (state.name) {
+    case 'menu':
+      return `menu:${state.panel}`;
+    case 'playing':
+    case 'paused':
+    case 'levelCleared':
+    case 'victory':
+    case 'gameOver':
+      return 'run';
+    case 'heroSelect':
+    case 'loading':
+    case 'storedReplay':
+    case 'failed':
+    case 'watching':
+      return state.name;
+  }
+}
+
 export function App({
   store: givenStore,
   settings: givenSettings,
@@ -319,6 +343,8 @@ export function App({
   const gameLoad = useStore(gameLoader, whole);
   const { send } = store;
   const rootRef = useRef<HTMLDivElement>(null);
+  // Focus follows the screen (#310): one name per screen, the whole run one, its replay another.
+  useScreenFocus(rootRef, screenName(state));
   // A stored replay draws with the game's files and sets the theme as a run does (#219).
   const storedReady =
     state.name === 'storedReplay' && state.load.status === 'ready' ? state.load : null;
