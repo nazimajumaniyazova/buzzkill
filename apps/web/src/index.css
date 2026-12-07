@@ -277,8 +277,16 @@ html:has(.game) {
   background: var(--color-success);
 }
 
+/*
+ * Enraged, the fill turns red and striped (#313): red against green is the pair that protanopia
+ * and deuteranopia lose, so the light stripes tell the rage without the color.
+ */
 .boss-bar[data-enraged='true'] .boss-bar-fill {
-  background: var(--color-danger);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--color-danger) 0 8px,
+    var(--color-on-overlay) 8px 11px
+  );
 }
 
 /* Where her rage begins: the bar turns red once it empties past this mark. */

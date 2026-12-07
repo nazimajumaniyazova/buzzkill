@@ -98,7 +98,8 @@ function HudTimer({ game, term, select, show }: HudValueProps): JSX.Element | nu
 
 /**
  * The queen's health while she is in the world (#152): a meter a screen reader can visit, with her
- * name, and a bar that empties toward a mark where her rage begins and turns red from there.
+ * name, and a bar that empties toward a mark where her rage begins and turns red and striped from
+ * there, so the rage does not rest on the color alone (#313).
  */
 function BossBar({ game }: { readonly game: Game }): JSX.Element | null {
   const { t } = useI18n();
