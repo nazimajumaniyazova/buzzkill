@@ -513,3 +513,69 @@ are the owner's; the STAR draft below is facts gathered from the pull requests a
   budget held from the start and still does: 60 FPS, 0.4 ms a frame, LCP 1.46 s on slow 4G and
   1.84 s in Lighthouse, whose check runs on every preview (#286). Grouping the draws by atlas was
   measured and dropped as well (#282).
+
+## Stage 10 — Accessibility and security
+
+_The stage ran from 2026-12-03 to 2026-12-07: 9 pull requests (#317 to #326), with release 0.48.0
+waiting in its pull request, and the Vitest tests of the repository grew from 1890 to 1937, with
+three new end-to-end specs (axe, the keyboard, reflow) and a new pgTAP check. #309, the pass with
+NVDA, waits for the owner: its checklist is in `docs/accessibility/screen-reader.md`. The three
+answers are the owner's; the STAR drafts below are facts gathered from the pull requests,
+`docs/threat-model.md` and ADR-0019._
+
+### What did I learn?
+
+### What was hard?
+
+### What would I do differently?
+
+### STAR stories
+
+#### The threat model that tested its own claims (#316)
+
+- **Situation:** The backend verified every run by playing its replay again, Row Level Security
+  guarded the tables, and ESLint banned writing HTML into the page. Each defense had been added
+  where its feature needed it; nothing listed the attacks together, and nobody knew which of them
+  a test actually covered.
+- **Task:** Write the threat model the plan asks for, and make it true: every attack with its
+  defense and a test that fails when the defense goes.
+- **Action:** `docs/threat-model.md` names what is worth protecting, who could attack, where trust
+  ends, and six groups of attacks: forged runs, other players' data, injection, secrets,
+  dependencies and denial of service, with the risks accepted and why. Writing a test for each row
+  found two defenses that were only partly there, each fixed test-first:
+  - the function refused a body that announced more than 128 KiB, but read one that did not
+    announce its size to the end first; it now stops reading at the limit, and a test with a
+    streamed body sees 4 of its 11 chunks read;
+  - the web app refused a secret key at runtime, but Vite had already written it into the bundle,
+    and a legacy `service_role` JWT was not recognized; the build now fails on either.
+
+  New tests cover the rest: a run stored as the player of the token whatever the body says, the
+  ESLint rules against HTML strings taken from the real configuration, the supply chain (actions
+  pinned by SHA, no `pull_request_target`, a frozen lockfile, Renovate's three days, `.env` files
+  ignored) and the database lock that keeps two runs at once inside the hourly limit. A test reads
+  the model's tables and fails when an attack names no test, or a test that does not exist.
+
+- **Result:** 72 references from attacks to tests, each checked on every pull request, so the
+  document cannot drift from the code without a red check. Four risks stay accepted and are left
+  to the owner: a copied public replay, the CPU a refused run costs, the unlocks and achievements
+  the client keeps, and GitHub's secret scanning, a setting of the repository.
+
+#### A strict content security policy in a meta tag (#314, ADR-0019)
+
+- **Situation:** The page already had a content security policy, as a meta tag, because its
+  `connect-src` names the Supabase project and the analytics of each build, which a header in
+  `vercel.json`, the same for every deployment, cannot. It only limited connections.
+- **Task:** Make the policy strict without breaking the game, the replays, the boards, the
+  analytics or the tests, and decide what goes in the tag and what in a header.
+- **Action:** The tag gained `default-src 'none'`, with scripts, styles, images, media, fonts and
+  the manifest from the app's own origin, no plugins, no `<base>`, no forms, and neither
+  `'unsafe-inline'` nor `'unsafe-eval'`. `vercel.json` sends what a tag cannot carry:
+  `frame-ancestors 'none'`, and the opener and resource policies, `same-origin`. HSTS already came
+  from Vercel, checked on production. The end-to-end tests listen for `securitypolicyviolation`,
+  play a run with none, and check that a script written into the page does not run; the axe
+  checks moved from an added `<script>`, which the policy now refused, to the DevTools Protocol.
+  An amendment of ADR-0019 records why it stays a tag.
+- **Result:** The production game runs under the strict policy with no violation: the boards load
+  from Supabase, Lighthouse still passes on every preview and axe in CI. A script written into
+  the page would not run, and the page can reach only its own origin, the project and the
+  analytics.
