@@ -54,7 +54,10 @@ function request(
   return {
     method,
     header: (name: string) => headers.get(name.toLowerCase()) ?? null,
-    text: vi.fn(() => Promise.resolve(body)),
+    // As the function reads a body: no further than the limit, and nothing past it.
+    text: vi.fn((limit: number) =>
+      Promise.resolve(new TextEncoderLike().encode(body).length > limit ? null : body),
+    ),
   } satisfies HttpRequest;
 }
 
@@ -175,6 +178,37 @@ describe('submit-run', () => {
     expect(response.status).toBe(413);
     expect(large.text).not.toHaveBeenCalled();
     expect(store.userOf).not.toHaveBeenCalled();
+  });
+
+  it('answers 413 to a request over its size that does not announce it, reading no further', async () => {
+    const { submit, store } = setup();
+    // No content-length, as a stream sends, or one that lies: the body itself is too large.
+    const unannounced = request(`${SUBMISSION}${' '.repeat(MAX_SUBMISSION_BYTES)}`);
+
+    const response = await submit(unannounced);
+
+    expect(response.status).toBe(413);
+    expect(unannounced.text).toHaveBeenCalledWith(MAX_SUBMISSION_BYTES);
+    expect(store.addRun).not.toHaveBeenCalled();
+    expect(store.logSuspicious).not.toHaveBeenCalled();
+  });
+
+  it('stores a run as the player of the token, whoever the body names', async () => {
+    const { submit, store } = setup();
+    const other = '00000000-0000-4000-8000-00000000000b';
+    const impersonating = JSON.stringify({
+      replay: IDLE,
+      claimed: IDLE_RESULT,
+      speed: 1,
+      user_id: other,
+      userId: other,
+    });
+
+    const response = await submit(request(impersonating));
+
+    expect(response.status).toBe(201);
+    const [user] = firstCall(store.addRun);
+    expect(user).toBe(PLAYER);
   });
 
   it('passes on a refusal of the verdict with its status, reason and detail', async () => {
