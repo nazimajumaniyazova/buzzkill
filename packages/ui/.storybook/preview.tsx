@@ -29,6 +29,13 @@ const withTheme: Decorator = (Story, { globals }) => {
   return <Story />;
 };
 
+/**
+ * Under forced colors (#312) the system's palette sets the contrast, not the page's, and axe
+ * misjudges it: it reads `-webkit-text-fill-color`, which keeps the page's text color while the
+ * text is drawn in the system's. The forced-colors run of the stories skips that one rule.
+ */
+const forcedColors = window.matchMedia('(forced-colors: active)').matches;
+
 const preview: Preview = {
   decorators: [withTheme],
   globalTypes: {
@@ -45,7 +52,10 @@ const preview: Preview = {
   initialGlobals: { theme: 'system' },
   parameters: {
     // Every story is an accessibility test: a violation fails it in the UI and under Vitest.
-    a11y: { test: 'error' },
+    a11y: {
+      test: 'error',
+      ...(forcedColors && { config: { rules: [{ id: 'color-contrast', enabled: false }] } }),
+    },
     // The theme sets the canvas color; the backgrounds toolbar would fight it.
     backgrounds: { disable: true },
     layout: 'padded',
