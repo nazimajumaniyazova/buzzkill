@@ -8,6 +8,7 @@
     "assets": "tsx scripts/assets/build.ts",
     "budget": "tsx scripts/bundle/check-budget.ts",
     "build": "vite build",
+    "color-vision": "tsx scripts/color-vision/color-vision.ts",
     "dev": "vite",
     "measure": "tsx scripts/measure/measure.ts",
     "preview": "vite preview",

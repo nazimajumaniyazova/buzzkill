@@ -140,3 +140,31 @@ from candidates listened to on the review page. The files and both licenses are 
 
 The new sounds are Ogg Vorbis, 44.1 kHz, 7 to 28 kB each, against 86 to 182 kB of WAV. The game
 plays them since #133, with a WAV for browsers that cannot decode Ogg.
+
+## Color vision
+
+Checked on 2026-12-07 (#313): can a player with a color vision deficiency tell apart what matters,
+which insect is dangerous, which power-up does what, and when the queen is enraged?
+
+`pnpm --filter @buzzkill/web color-vision` builds the game, and Chromium simulates protanopia,
+deuteranopia and tritanopia over the whole page, the canvas included, as DevTools' "Emulate vision
+deficiencies" does. It writes four images to `docs/accessibility/color-vision/`, each the normal
+view and the three simulations side by side:
+
+- `queen.jpg` and `queen-enraged.jpg`: the golden replay of the day campaign (seed 3), paused once
+  the queen is in view and again once she is enraged, with her bar, the HUD, insects and the city;
+- `sprites.jpg`: the six insects, the four power-ups and the queen calm and enraged, drawn large
+  from `@buzzkill/art`;
+- `help.jpg`: the help screen.
+
+| What             | Told by                                                        | Without color                                                                                                              | Result                                                                                                               |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| The insects      | Their species: a silhouette and a color each                   | Every species keeps its silhouette: shell, stripes, two pairs of wings, eye spots, lamp, long legs                         | Nothing to tell apart for safety: every species follows the same rules (`enemies.ts`), so none is more dangerous     |
+| The power-ups    | A shape and a color each                                       | A crate, a heart, a hexagon, a diamond with a bolt. The colors shift, the heart to olive under protanopia and deuteranopia | Passes on the shapes. The help screen now names them, so a player learns the shapes, not the colors                  |
+| The queen's rage | Her stripes turn from violet to red, her eyes from cyan to red | The stripes go from dark to light in every simulation, and a frown is added                                                | Passes: lightness and a shape change, as well as the bolder events of the moment (shake, hit stop, the announcement) |
+| Her bar's rage   | The fill turns from green to red                               | Under protanopia and deuteranopia both are olive, apart only in lightness                                                  | **Failed. Fixed**: enraged, the fill is red with light diagonal stripes, which show in every simulation              |
+| Her charge       | Two red lines along her path, and she shakes                   | Lines are a shape                                                                                                          | Passes. The help now says "two lines" rather than "red lines"                                                        |
+| The help screen  | "Once her bar turns red"                                       | Told the rage by color alone                                                                                               | **Fixed**: "it turns red and striped" once the bar empties past its mark                                             |
+
+The heroes' suits differ in color, which tells nothing in play. Forced colors, which replace
+every color of the page, are the design system's part (#312).
