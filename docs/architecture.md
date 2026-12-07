@@ -355,6 +355,11 @@ more time (#114).
   alone showed: the switch's track and thumb, the selected tab, a disabled menu item or option.
   The States story of Storybook checks every state, and `pnpm test:storybook` runs every story
   with forced colors emulated too. The game's canvas is not forced: its pixels stay the game's.
+- **Color vision (#313).** Nothing that matters rests on a color alone: the insects differ by
+  silhouette and follow the same rules, the power-ups by shape, which the help names, and the
+  queen's rage by the lightness of her stripes, a frown, and a red bar with light stripes. The
+  `color-vision` script of the web app shows the game under simulated protanopia, deuteranopia and
+  tritanopia; `docs/assets.md` records the check.
 - **Pace.** The game speed is 100 %, 75 % or 50 %. `pacedHost` gives the loop a frame clock that
   runs at that speed, so the same ticks with the same `dt` come further apart; the simulation, the
   replay and its hash are those of normal speed. The run carries its speed, and only runs at 100 %

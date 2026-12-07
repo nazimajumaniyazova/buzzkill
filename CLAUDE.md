@@ -110,6 +110,8 @@ diagrams and the runtime data flow.
   budgets, as CI's Build job does (#285).
 - `pnpm --filter @buzzkill/web measure` measures the budgets of speed of `docs/performance.md` in
   Chromium on a pinned scene and writes `docs/performance/<label>.json` with charts (#279).
+- `pnpm --filter @buzzkill/web color-vision` shows the game, its sprites and the help screen under
+  simulated protanopia, deuteranopia and tritanopia in `docs/accessibility/color-vision/` (#313).
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
   `vite preview`, in Chromium on an emulated Pixel 7 and a desktop.
 - `pnpm assets` regenerates the game's atlases, the WAV fallbacks and the asset manifest after a
