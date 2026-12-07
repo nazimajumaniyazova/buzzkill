@@ -350,6 +350,11 @@ more time (#114).
   slow duration, 400 ms, so a lost life flashes 2.5 times a second, under the three of WCAG 2.3.1,
   and a test keeps it so. The HUD restarts an animation through the key of the value's element,
   counted in the render, so it still commits once per changed value (#109).
+- **Forced colors (#312).** Under a Windows contrast theme the system replaces the page's colors
+  and drops its shadows. The design system draws again, in system colors, what a fill or a shadow
+  alone showed: the switch's track and thumb, the selected tab, a disabled menu item or option.
+  The States story of Storybook checks every state, and `pnpm test:storybook` runs every story
+  with forced colors emulated too. The game's canvas is not forced: its pixels stay the game's.
 - **Pace.** The game speed is 100 %, 75 % or 50 %. `pacedHost` gives the loop a frame clock that
   runs at that speed, so the same ticks with the same `dt` come further apart; the simulation, the
   replay and its hash are those of normal speed. The run carries its speed, and only runs at 100 %
