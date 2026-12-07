@@ -1,5 +1,7 @@
+/* A cap is one key: its name never breaks over two lines, even on a narrow screen (#311). */
 .keyHint {
   display: inline-block;
+  white-space: nowrap;
   min-width: 1.75em;
   padding: 0 var(--space-inset-sm);
   font-family: var(--font-code);
