@@ -56,6 +56,43 @@ Focus moves between components as the patterns ask:
 - **Toast** never takes focus. Its dismiss button is in the reading order after the page content,
   and the timer pauses while focus is inside the toast.
 
+## Forced colors
+
+Under `forced-colors: active`, such as a Windows contrast theme, the system replaces the page's
+colors with a few of its own: text, canvas, buttons, highlight and gray text. It drops background
+images and box shadows, and draws every border and outline in its text color. Whatever a state
+showed by a fill, a shadow or a muted color alone vanishes (#312).
+
+- **Kept by the system**: the focus ring, an outline, shows in the system's color. Borders show:
+  the buttons, the fields, the dialog, the menu and the toast keep their edges, and an invalid
+  field its thicker border. The native radios and the slider are drawn by the browser in the
+  system's colors, and a disabled button or tab turns to its gray.
+- **Drawn again by the components**, in `@media (forced-colors: active)` and system colors only:
+  - **Switch**: the track is a fill and the thumb another, so both would vanish. The track gets an
+    outline and the thumb the text color; on, the track fills with the highlight; disabled, both
+    turn gray. These two parts opt out of forcing (`forced-color-adjust: none`), so the system
+    colors they name are the ones drawn.
+  - **Tabs**: the selected tab's mark is an inset shadow; a 2px border in the highlight replaces
+    it, in place of 2px of padding, so the tabs keep their height.
+  - **Menu** and **RadioGroup**: a disabled item or option is muted text; it turns to the system's
+    gray.
+- **Not a state**: the tone of a toast, its colored edge, is one color under forced colors; the
+  title says what happened, and a danger toast is announced at once.
+- **Checked**: the **States** story shows every state of every control on one page, and its play
+  function checks that each one shows: the switch's track and thumb stand out from what is behind
+  them, a switch that is on, a selected tab, an invalid field and every disabled control look
+  unlike the others, and every control that takes focus shows a ring. `pnpm test:storybook` runs
+  every story twice, in Chromium as it is and with forced colors emulated. Under forced colors
+  axe's contrast rule is off: the system's palette sets the contrast there, and axe reads the
+  page's text color, which the browser keeps in `-webkit-text-fill-color`, not the one drawn.
+- **To look**: open the States story, then in Chrome's DevTools open **Rendering** and set
+  **Emulate CSS media feature forced-colors** to `active`; pick `prefers-color-scheme` there too
+  for a light or a dark palette. On Windows, **Settings → Accessibility → Contrast themes** turns
+  it on for the whole system.
+- **Colors in CSS**: Stylelint allows the system color keywords, such as `Canvas`, `ButtonText`,
+  `Highlight` and `GrayText`, next to the design tokens: they are the user's colors, for this
+  media query.
+
 ## Checks
 
 - **Tokens**: `tokens.test.ts` checks the contrast of every semantic pair in both themes, 4.5:1

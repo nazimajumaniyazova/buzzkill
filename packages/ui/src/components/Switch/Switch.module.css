@@ -53,3 +53,48 @@
 .switch[aria-checked='true'] .thumb {
   translate: 1em 0;
 }
+
+/*
+ * Forced colors (#312) drop the backgrounds the track and the thumb are drawn with, and the switch
+ * would vanish. System colors draw them again: an outlined track with a thumb in the text color,
+ * filled with the highlight when on, gray when disabled. The outline keeps the geometry a border
+ * would change.
+ */
+@media (forced-colors: active) {
+  .track {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+
+  .thumb {
+    forced-color-adjust: none;
+    background-color: ButtonText;
+  }
+
+  .switch[aria-checked='true'] .track {
+    background-color: Highlight;
+    outline-color: Highlight;
+  }
+
+  .switch[aria-checked='true'] .thumb {
+    background-color: HighlightText;
+  }
+
+  .switch:disabled .track {
+    outline-color: GrayText;
+  }
+
+  .switch:disabled .thumb {
+    background-color: GrayText;
+  }
+
+  .switch:disabled[aria-checked='true'] .track {
+    background-color: GrayText;
+  }
+
+  .switch:disabled[aria-checked='true'] .thumb {
+    background-color: Canvas;
+  }
+}
