@@ -46,10 +46,14 @@ body {
   margin: 0;
 }
 
-/* The controls of the help: an action and its keys per row. */
+/*
+ * The controls of the help: an action and its keys per row. The labels take as much as they need
+ * up to 40% of the width, then wrap, so a long one such as "Go back or close a dialog" leaves room
+ * for the keys on a narrow screen (#311).
+ */
 .controls {
   display: grid;
-  grid-template-columns: max-content auto;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
   gap: var(--space-stack-sm) var(--space-inline-lg);
   margin: 0;
   text-align: start;
