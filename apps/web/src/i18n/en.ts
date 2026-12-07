@@ -228,8 +228,8 @@ function english(format: Format) {
       intro: (lives: number) =>
         `Shoot the insects before they reach the city. ${format.number(lives)} ${format.plural(lives, { one: 'hit', other: 'hits' })} and the run is over.`,
       powerUps:
-        'Destroyed insects sometimes drop power-ups. Touch one to collect it: rounds, a life, or a shield or rapid fire for a few seconds.',
-      boss: 'The third and the sixth level end with the Wasp Queen. Dodge her stings and shoot her while she glides. Once her bar turns red, she charges: red lines mark her path first, so leave it.',
+        'Destroyed insects sometimes drop power-ups. Touch one to collect it: a crate of rounds, a heart for a life, a hexagon for a shield or a lightning bolt for rapid fire, the last two for a few seconds.',
+      boss: 'The third and the sixth level end with the Wasp Queen. Dodge her stings and shoot her while she glides. Once her bar empties past its mark, it turns red and striped and she charges: two lines mark her path first, so leave it.',
       keyboard: 'Keyboard',
       gamepad: 'Gamepad',
       touch: 'Touch screen',
