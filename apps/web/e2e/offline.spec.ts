@@ -40,6 +40,10 @@ test.describe('the game without its backend', { tag: '@mouse' }, () => {
     test.setTimeout(180_000);
     const errors = errorsOf(page);
     await blockBackend(page, baseURL, 'fails');
+    // The daily challenge takes its seed from the day. On some days a hero who never moves lives
+    // past two minutes, so the test plays a day on which the run ends quickly: only the date is
+    // fixed, and the timers and the frames run as they do.
+    await page.clock.setFixedTime(new Date('2026-12-04T12:00:00Z'));
     await page.goto('/');
 
     await page.getByRole('button', { name: 'Daily challenge' }).click();

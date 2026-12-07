@@ -365,6 +365,12 @@ more time (#114).
   (`showModal()`), and a screen that loads on demand is waited for. `e2e/keyboard.spec.ts` goes
   through the menus, a run, its pause and end and the replay with Tab, Enter and Escape alone, and
   checks where focus lands at each step. The help screen's "In the menus" tells players the keys.
+- **Zoom and narrow screens (#311).** Every screen of the shell reflows at 320 CSS pixels wide
+  (WCAG 1.4.10) and at 200% zoom of a 1280 × 720 window, 640 × 360 CSS pixels (WCAG 1.4.4): it
+  scrolls only up and down, and a key cap never breaks over two lines. `e2e/reflow.spec.ts` checks
+  the menu, the help, every tab of the settings and the hero select at both sizes. The run is a
+  canvas that fits the window and is not part of it. Screenshots of the help before and after:
+  [`docs/accessibility/`](accessibility/).
 - **Checked by axe, three ways (#308).**
   - In jsdom, the unit test of every screen, dialog and view runs vitest-axe; jsdom has no layout,
     so contrast is not checked there.
