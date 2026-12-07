@@ -19,3 +19,8 @@ The game is a static web application with an optional online leaderboard. Report
 script injection through nicknames or other user-provided data, bypasses of the leaderboard
 verification, leaked secrets, and dependency vulnerabilities that are actually reachable from
 the game.
+
+## Threat model
+
+[docs/threat-model.md](docs/threat-model.md) says what the project protects, from whom, against
+which attacks, and the defense and the test of each, with the risks it accepts.

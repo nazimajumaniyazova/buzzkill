@@ -440,5 +440,7 @@ the simulation, replay and golden tests now pin the behavior.
 
 - [Architecture Decision Records](adr/README.md): monorepo tooling, UI framework, entity model,
   rendering, determinism and replays, hosting, releases, benchmarks in CI.
+- [Threat model](threat-model.md): what is protected against which attacks, with the defense and
+  the test of each, and the risks accepted.
 - [CONTRIBUTING](../CONTRIBUTING.md): how to run the project and how changes get in.
 - [CLAUDE.md](../CLAUDE.md): the rules AI coding agents follow in this repository.

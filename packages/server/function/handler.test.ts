@@ -121,6 +121,36 @@ describe('the submit-run function', () => {
     await expect(gunzip(row['replay'])).resolves.toBe(JSON.stringify(IDLE));
   });
 
+  it('refuses a streamed body over its size, reading no more of it than the limit', async () => {
+    const fetch = fakeSupabase();
+    const chunk = new Uint8Array(64 * 1024).fill(0x20);
+    let pulled = 0;
+    // A body without a content-length, as a stream is sent, four times the limit and more.
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 10) {
+          controller.close();
+        } else {
+          controller.enqueue(chunk);
+        }
+      },
+    });
+    const streamed = new Request(`${PROJECT_URL}/functions/v1/submit-run`, {
+      method: 'POST',
+      headers: { authorization: 'Bearer player-token' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+    const response = await handlerWith(fetch)(streamed);
+
+    expect(response.status).toBe(413);
+    // The limit is 128 KiB: the third chunk passes it, and the stream is cancelled there.
+    expect(pulled).toBeLessThanOrEqual(4);
+    expect(fetch.mock.calls.some(([url]) => url.includes('/rest/v1/'))).toBe(false);
+  });
+
   it('reads the project and its server key from the environment when it starts', () => {
     expect(() =>
       createHandler({

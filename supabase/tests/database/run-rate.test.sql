@@ -5,7 +5,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(11);
 
 select has_trigger(
   'public', 'runs', 'limit_run_ticks', 'a trigger limits the play a player stores'
@@ -25,6 +25,15 @@ select is(
   has_function_privilege('authenticated', 'public.limit_run_ticks()', 'execute'),
   false,
   'a player cannot call the trigger''s function'
+);
+-- Two runs of one player stored at once would each sum the hour without the other. One session
+-- cannot race another here, so the test holds the function to the lock that orders them (#316).
+select ok(
+  position(
+    'pg_advisory_xact_lock(hashtextextended(''runs:'' || new.user_id::text, 0))'
+    in pg_get_functiondef('public.limit_run_ticks()'::regprocedure)
+  ) > 0,
+  'two runs of one player stored at once wait for each other, so both count'
 );
 
 insert into auth.users (id) values

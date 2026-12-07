@@ -553,6 +553,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.13.0(jiti@2.7.0)(supports-color@10.2.2)
       tsx:
         specifier: 'catalog:'
         version: 4.23.15

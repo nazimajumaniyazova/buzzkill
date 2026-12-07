@@ -10,7 +10,11 @@ export interface HttpRequest {
   readonly method: string;
   /** A header's value, or null when absent. Names are lower case. */
   header(name: string): string | null;
-  text(): Promise<string>;
+  /**
+   * The body as text, read no further than `limit` bytes: `null` when it is longer. A request
+   * need not announce its size, and may lie about it, so the reading itself stops (#316).
+   */
+  text(limit: number): Promise<string | null>;
 }
 
 export interface HttpResponse {
@@ -141,7 +145,15 @@ export function createSubmitRun({
       return refuse(401, 'unauthorized', 'sign in to submit a run');
     }
 
-    const verdict = verifySubmission(await request.text(), {
+    const body = await request.text(MAX_SUBMISSION_BYTES);
+    if (body === null) {
+      return refuse(
+        413,
+        'too-large',
+        `a submission is at most ${String(MAX_SUBMISSION_BYTES)} bytes`,
+      );
+    }
+    const verdict = verifySubmission(body, {
       gameVersion,
       today: dailyDate(now()),
     });
