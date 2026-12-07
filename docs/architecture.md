@@ -388,6 +388,10 @@ more time (#114).
   - The first walk found one violation, of WCAG 2.5.3: the key cap of Escape printed "Esc" in a
     button named "Escape", which voice control would not match. A key cap now prints only
     symbols, such as the arrows, and a word only when it is the key's name, as a test holds.
+- **Played with a screen reader (#309).** Tools find what a page declares, not what a player
+  hears. [`docs/accessibility/screen-reader.md`](accessibility/screen-reader.md) is the checklist
+  of a pass with NVDA: each screen, what to do and what the reader should say. Its table records
+  each pass, with the reader, the browser and the date.
 
 ### Loading on demand
 
