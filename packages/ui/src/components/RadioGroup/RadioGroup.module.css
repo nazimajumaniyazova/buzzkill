@@ -61,3 +61,10 @@
 .group[data-orientation='vertical'] .options {
   flex-direction: column;
 }
+
+/* Forced colors (#312) replace the muted text color: the system's gray marks a disabled option. */
+@media (forced-colors: active) {
+  .option:has(.input:disabled) {
+    color: GrayText;
+  }
+}

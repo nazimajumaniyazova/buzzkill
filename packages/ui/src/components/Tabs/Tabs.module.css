@@ -50,3 +50,14 @@
   outline: 2px solid var(--tabs-focus-ring);
   outline-offset: 2px;
 }
+
+/*
+ * Forced colors (#312) drop the shadow that marks the selected tab: a border in the system's
+ * highlight marks it instead, in place of 2px of padding, so the tabs keep their height.
+ */
+@media (forced-colors: active) {
+  .tab[aria-selected='true'] {
+    padding-block-end: calc(var(--tabs-tab-padding-block) - 2px);
+    border-block-end: 2px solid Highlight;
+  }
+}

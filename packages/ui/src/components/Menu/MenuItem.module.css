@@ -20,3 +20,10 @@
 .item:hover:not([aria-disabled='true']) {
   background-color: var(--menu-item-background-hover);
 }
+
+/* Forced colors (#312) replace the muted text color: the system's gray marks a disabled item. */
+@media (forced-colors: active) {
+  .item[aria-disabled='true'] {
+    color: GrayText;
+  }
+}

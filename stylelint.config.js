@@ -26,7 +26,19 @@ export default {
         'border-radius',
         'z-index',
       ],
-      { ignoreValues: ['transparent', 'currentColor', 'inherit', 'initial', 'unset', '0', 'auto'] },
+      {
+        ignoreValues: [
+          'transparent',
+          'currentColor',
+          'inherit',
+          'initial',
+          'unset',
+          '0',
+          'auto',
+          // The system colors: under forced colors (#312) they are the user's, not the design's.
+          '/^(AccentColor|AccentColorText|ButtonBorder|ButtonFace|ButtonText|Canvas|CanvasText|Field|FieldText|GrayText|Highlight|HighlightText|LinkText|Mark|MarkText|SelectedItem|SelectedItemText|VisitedText)$/',
+        ],
+      },
     ],
     // A var() must name a token of the generated stylesheet or a property declared in the file.
     'csstools/value-no-unknown-custom-properties': [true, { importFrom: [tokensCss] }],
