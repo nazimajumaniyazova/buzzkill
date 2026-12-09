@@ -1,0 +1,32 @@
+name: Visual references
+
+# Takes new reference pictures of the stories for a branch (ADR-0020), when a change to the design
+# system changes how it looks: run it on the branch, then download and commit the artifact as
+# CONTRIBUTING.md says. It pushes nothing, so every commit stays its author's.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: 0
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  references:
+    name: Take the references
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js, pnpm and dependencies
+        uses: ./.github/actions/setup
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @buzzkill/ui exec playwright install chromium
+
+      - name: Take the references
+        uses: ./.github/actions/visual-references

@@ -66,7 +66,8 @@ diagrams and the runtime data flow.
   `forEach`/`map`/`filter` with closures over large collections; no DOM layout reads during a frame.
 - **Errors.** Expected failures (network, storage, asset loading) are returned as typed results and
   shown to the user; unexpected ones reach an error boundary and leave through `reportError` in
-  `apps/web/src/errors`, the one place to log or send them (#113).
+  `apps/web/src/errors`, the one place to log or send them (#113), which production sends to
+  Sentry (ADR-0021).
 - **Security.** No `innerHTML` or `insertAdjacentHTML` with data (ESLint bans them), JSX only;
   nicknames and anything from the server are untrusted; secrets only in git-ignored env files.
 - **CSS.** Colors, spacing, durations and easing curves only through design tokens (`var(--…)`);
@@ -106,6 +107,9 @@ diagrams and the runtime data flow.
 - `pnpm test` runs every Vitest project once; `pnpm test:watch` watches; `pnpm test:coverage` adds
   v8 coverage with thresholds: 80% for `engine`, `game` and `server`, and for `ui`, `art` and
   `apps/web` the coverage they had when theirs were set (#330).
+- `pnpm test:visual` compares every story of `packages/ui`, in both themes, with its reference
+  picture (ADR-0020). The references are taken on CI's Linux and only match there; a change that
+  alters how a component looks brings new ones, as CONTRIBUTING.md describes.
 - `pnpm bench` runs the Vitest benchmarks (`*.bench.ts`) once; each prints a comparison table.
 - `pnpm --filter @buzzkill/web budget` checks the last build's JavaScript and CSS against their gzip
   budgets, as CI's Build job does (#285).
@@ -116,8 +120,9 @@ diagrams and the runtime data flow.
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
   `vite preview`, in Chromium on an emulated Pixel 7 and a desktop; the tests tagged `@backend`
   run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
-- `pnpm assets` regenerates the game's atlases, the WAV fallbacks and the asset manifest after a
-  change to `packages/art`, a sound or a pipeline setting (ADR-0016); a test fails until then.
+- `pnpm assets` regenerates the game's atlases, the WAV fallbacks, the asset manifest and the
+  site's icons in `apps/web/public` (#334) after a change to `packages/art`, a sound or a pipeline
+  setting (ADR-0016); a test fails until then.
 - `pnpm db:start` starts the local Supabase database from `supabase/migrations` (Docker),
   `pnpm db:test` runs the pgTAP tests of `supabase/tests`, and `pnpm db:types` regenerates
   `apps/web/src/backend/database.gen.ts`. CI's Database job runs all three (ADR-0007).

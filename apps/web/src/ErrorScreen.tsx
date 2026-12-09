@@ -1,7 +1,7 @@
 import { Button, Stack } from '@buzzkill/ui';
 import { type JSX, useEffect, useRef } from 'react';
 
-import type { ErrorArea } from './errors/report-error';
+import type { ErrorArea } from './errors/error-report';
 import { useI18n } from './i18n/i18n';
 
 interface ErrorScreenProps {

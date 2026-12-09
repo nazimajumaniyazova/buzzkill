@@ -37,6 +37,19 @@ In `apps/web/src/assets/`, generated from `packages/art`.
 | `city-night-mid.webp`  | The middle towers by night, with lit windows                             | `packages/art/src/city.ts`                    | Buzzkill (this repository) | MIT     |
 | `city-night-near.webp` | The near towers and the monorail by night                                | `packages/art/src/city.ts`                    | Buzzkill (this repository) | MIT     |
 
+## Icons
+
+In `apps/web/public/`, served as they are at the root of the site; rendered from `packages/art` by
+`pnpm assets` (#334).
+
+| File                    | Holds                                                      | Source                      | Author                     | License |
+| ----------------------- | ---------------------------------------------------------- | --------------------------- | -------------------------- | ------- |
+| `favicon.svg`           | The wasp on the day sky, on a rounded tile: the tab's icon | `packages/art/src/index.ts` | Buzzkill (this repository) | MIT     |
+| `icon-192.png`          | The same, 192 pixels, for the web manifest                 | `packages/art/src/index.ts` | Buzzkill (this repository) | MIT     |
+| `icon-512.png`          | The same, 512 pixels, for the web manifest                 | `packages/art/src/index.ts` | Buzzkill (this repository) | MIT     |
+| `icon-maskable-512.png` | The wasp on a full square, for the shapes Android cuts     | `packages/art/src/index.ts` | Buzzkill (this repository) | MIT     |
+| `apple-touch-icon.png`  | The full square, 180 pixels, for the home screen of iOS    | `packages/art/src/index.ts` | Buzzkill (this repository) | MIT     |
+
 ## Sounds
 
 The Ogg files are in `apps/web/assets-src/sounds/`, in a folder per pack; the WAV files are in

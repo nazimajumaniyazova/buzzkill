@@ -16,6 +16,8 @@ export const BUDGETS: Readonly<Record<string, number>> = {
   replays: 2000,
   // Only at ?debug=1 (#278).
   'debug-overlay': 2000,
+  // Sentry's SDK, only with the first error a page reports (ADR-0021).
+  sentry: 27_000,
   // The web vitals, only on a page that counts (#333).
   'web-vitals': 4000,
 };

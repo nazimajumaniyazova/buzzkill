@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { FAVICON, ICONS } from './icons';
 import { MANIFEST_FILE, PATHS } from './paths';
 
 /** The files a module imports, as absolute paths. */
@@ -17,10 +18,14 @@ function imports(file: string): string[] {
 const ASSETS_SRC = dirname(PATHS.sounds);
 
 /**
- * What the game ships: every file the generated manifest imports, and the music, which streams
- * instead of loading with the rest (#161).
+ * What the game ships: every file the generated manifest imports, the music, which streams
+ * instead of loading with the rest (#161), and the icons of the site (#334).
  */
-const shipped = [...imports(join(PATHS.output, MANIFEST_FILE)), ...imports(PATHS.musicTrack)];
+const shipped = [
+  ...imports(join(PATHS.output, MANIFEST_FILE)),
+  ...imports(PATHS.musicTrack),
+  ...[FAVICON, ...ICONS.map((icon) => icon.file)].map((file) => join(PATHS.public, file)),
+];
 const shippedNames = shipped.map((path) => basename(path));
 
 /** The file in the first column of each table row of ASSETS.md. */

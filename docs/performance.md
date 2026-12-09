@@ -134,15 +134,16 @@ CI's Build job checks the JavaScript and CSS of every build against these, in gz
 fails above one, or for a new chunk that has none. Each lazy chunk's budget was set on 2026-12-02
 about a fifth above its size then, so a change that makes one grow says so in its pull request.
 
-| Chunk           | What it holds                                       | Budget | Size on 2026-12-02    |
-| --------------- | --------------------------------------------------- | ------ | --------------------- |
-| shell           | the main chunk and the stylesheet, before Play      | 150 kB | 115.6 kB              |
-| `game-chunk`    | the run: the game, the engine, the drawing, the HUD | 30 kB  | 23.9 kB               |
-| `dist`          | supabase-js, named by Vite after its entry's folder | 70 kB  | 57.2 kB               |
-| `BackendBoards` | the boards and the profile, with TanStack Query     | 16 kB  | 13.3 kB               |
-| `replays`       | reading a stored replay                             | 2 kB   | 0.6 kB                |
-| `debug-overlay` | the overlay of `?debug=1`                           | 2 kB   | 1.0 kB                |
-| `web-vitals`    | measuring the vitals, on a page that counts (#333)  | 4 kB   | 3.2 kB, on 2026-12-09 |
+| Chunk           | What it holds                                        | Budget | Size on 2026-12-02     |
+| --------------- | ---------------------------------------------------- | ------ | ---------------------- |
+| shell           | the main chunk and the stylesheet, before Play       | 150 kB | 115.6 kB               |
+| `game-chunk`    | the run: the game, the engine, the drawing, the HUD  | 30 kB  | 23.9 kB                |
+| `dist`          | supabase-js, named by Vite after its entry's folder  | 70 kB  | 57.2 kB                |
+| `BackendBoards` | the boards and the profile, with TanStack Query      | 16 kB  | 13.3 kB                |
+| `replays`       | reading a stored replay                              | 2 kB   | 0.6 kB                 |
+| `debug-overlay` | the overlay of `?debug=1`                            | 2 kB   | 1.0 kB                 |
+| `sentry`        | Sentry's SDK, with the first error report (ADR-0021) | 27 kB  | 22.0 kB, on 2026-12-09 |
+| `web-vitals`    | measuring the vitals, on a page that counts (#333)   | 4 kB   | 3.2 kB, on 2026-12-09  |
 
 The job's summary shows a table of every chunk against main: every push to main keeps its sizes in
 the Actions cache, and a pull request reads the latest. `pnpm --filter @buzzkill/web budget`

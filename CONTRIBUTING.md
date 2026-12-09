@@ -19,6 +19,7 @@ pnpm typecheck      # tsc --noEmit in every package; in ui, cmk first writes the
 pnpm lint           # ESLint, Stylelint, Sherif, Knip, dependency-cruiser, CSpell
 pnpm test           # Vitest, all projects; pnpm test:coverage adds coverage
 pnpm test:storybook # every story in Chromium; once: pnpm --filter @buzzkill/ui exec playwright install chromium
+pnpm test:visual    # every story against its reference picture, which only CI's Linux matches
 pnpm test:e2e       # the built app in Chromium, on a Pixel 7 and a desktop; the same browser
 pnpm storybook      # Storybook of the design system on http://localhost:6006
 pnpm bench          # benchmarks of the engine and the game
@@ -45,6 +46,26 @@ through each with the keyboard; a new component gets its pattern as the `docs.su
 stories, a row on that page and an axe assertion in its test. `pnpm bench` runs the `*.bench.ts` files; in CI, CodSpeed
 runs them on every pull request and fails the check when one gets slower than its threshold
 (ADR-0012).
+
+The **Visual** check compares every story, in the day and the night theme, with its reference
+picture in the `__screenshots__` folder next to its stories (ADR-0020). Fonts and anti-aliasing
+differ between systems, so the references are taken on CI's Ubuntu; `pnpm test:visual` on Windows
+or macOS writes pictures of its own, which git ignores. When a change to the design system changes
+how it looks on purpose, the pull request brings the new references:
+
+1. Get them from Linux. A failed **Visual** check uploads `visual-differences`, the actual
+   pictures and their diffs, and `visual-references`, a full set taken from the branch. The
+   **Visual references** workflow, run on the branch from the Actions tab or with
+   `gh workflow run visual-references.yml --ref <branch>`, uploads the same full set.
+2. Replace the old ones with them, from the root of the repository:
+
+   ```sh
+   git rm -q --ignore-unmatch "packages/ui/*__screenshots__/*-linux.png"
+   gh run download <run-id> --name visual-references
+   tar -xf visual-references.tar
+   ```
+
+3. Look at the changed pictures in the pull request's diff, then commit them.
 
 A new image or sound starts as a source: art in `packages/art`, or a downloaded file with its
 license in `apps/web/assets-src`. `pnpm assets` then generates what the game loads (ADR-0016), and
@@ -165,7 +186,8 @@ secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. It can also be run b
 ### Setting up the hosted services
 
 The owner does this once, in the order below; everything is on free plans. Until it is done,
-production plays without a backend and counts nothing, as previews and development do.
+production plays without a backend, counts nothing and sends no error, as previews and development
+do.
 
 **1. The Supabase project** (#214).
 
@@ -237,6 +259,32 @@ Then check production:
 The game sends its events to `https://gateway.umami.is/api/send`, the host Umami's documentation
 names for Umami Cloud. It names no other host for the EU region, whose choice applies to where the
 data is stored.
+
+**6. Sentry** (ADR-0021), for the errors of production.
+
+1. Sign up at sentry.io on the free Developer plan. When the organization is created, pick the
+   **EU** data storage location; it cannot be moved afterwards.
+2. Create a project for the **Browser JavaScript** platform. Note the organization's and the
+   project's slugs, from the project's URL.
+3. In the project's **Settings → Security & Privacy**, turn on **Prevent Storing of IP
+   Addresses**, and keep the data scrubber on. The game already asks Sentry not to infer the
+   address; this makes sure none is kept.
+4. In the project's **Client Keys (DSN)**, copy the DSN. It is public by design: it only lets a
+   page send events.
+5. Create an organization auth token under **Settings → Auth Tokens**. Its default scope uploads
+   source maps and nothing more. Keep it nowhere but Vercel.
+6. In Vercel, add these for **Production** only, and redeploy:
+   - `VITE_SENTRY_DSN`: the DSN;
+   - `SENTRY_ORG` and `SENTRY_PROJECT`: the slugs;
+   - `SENTRY_AUTH_TOKEN`: the token, marked **Sensitive**. Never with a `VITE_` prefix, which
+     would ship it to every browser; the build refuses one that has it.
+
+Then check production:
+
+- the build's log shows the source maps uploaded, and `/assets/<a chunk>.js.map` is a 404;
+- the built page's `connect-src` names the ingest host of the DSN;
+- an error reaches Sentry: in the browser's console, `setTimeout(() => { throw new Error('Check') })`
+  shows up as an issue with the tag `source: window`, and no IP address under its user.
 
 A free Supabase project pauses after a week of low activity. Until it wakes, the boards say they
 are offline and the runs wait in the queue.
