@@ -66,7 +66,8 @@ diagrams and the runtime data flow.
   `forEach`/`map`/`filter` with closures over large collections; no DOM layout reads during a frame.
 - **Errors.** Expected failures (network, storage, asset loading) are returned as typed results and
   shown to the user; unexpected ones reach an error boundary and leave through `reportError` in
-  `apps/web/src/errors`, the one place to log or send them (#113).
+  `apps/web/src/errors`, the one place to log or send them (#113), which production sends to
+  Sentry (ADR-0021).
 - **Security.** No `innerHTML` or `insertAdjacentHTML` with data (ESLint bans them), JSX only;
   nicknames and anything from the server are untrusted; secrets only in git-ignored env files.
 - **CSS.** Colors, spacing, durations and easing curves only through design tokens (`var(--…)`);

@@ -2,6 +2,7 @@ import type { Plugin } from 'vite';
 
 import { ANALYTICS_ENDPOINT, websiteIdOf } from '../src/analytics/analytics';
 import { backendConfig } from '../src/backend/config';
+import { errorTrackerOf } from '../src/errors/error-tracker';
 
 type BuildEnv = Readonly<Record<string, unknown>>;
 
@@ -27,9 +28,10 @@ const STRICT = [
 
 /**
  * The content security policy of a build (ADR-0019, #314): everything from the app's own origin
- * only, and connections to it, to the build's Supabase project and to the analytics host, and
- * nowhere else. A host is listed only when the app itself would use it: the same checks decide, so
- * a preview without a backend and a build without a website id allow neither.
+ * only, and connections to it, to the build's Supabase project, to the analytics host and to the
+ * error tracker's ingest host (ADR-0021), and nowhere else. A host is listed only when the app
+ * itself would use it: the same checks decide, so a preview without a backend, a website id or a
+ * DSN allows none of them.
  *
  * The game's images and sounds are files of the build, never inlined as `data:` URLs
  * (`inlineAsset`): a fetch of one would be refused, and the end-to-end tests, which play a built
@@ -43,6 +45,10 @@ export function contentSecurityPolicy(env: BuildEnv): string {
   }
   if (websiteIdOf(env) !== null) {
     sources.push(new URL(ANALYTICS_ENDPOINT).origin);
+  }
+  const tracker = errorTrackerOf(env);
+  if (tracker !== null) {
+    sources.push(tracker.origin);
   }
   return [...STRICT, `connect-src ${sources.join(' ')}`].join('; ');
 }
