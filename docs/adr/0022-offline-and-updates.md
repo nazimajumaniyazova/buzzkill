@@ -138,12 +138,26 @@ Workbox modules it brings.
   first play, served with range requests.
 - **The manifest** stays the file of #334; the plugin does not write one.
 
+How #335 builds it, where it differs from the text above:
+
+- **The plugin is version 2.0.0**, the current one on 2026-12-09, rather than 1.3. Its
+  `registerSW` loads `workbox-window` after the page, a chunk of 2.2 kB in gzip.
+- **The menu shows a status line and an Update now button**, rather than a toast. A toast
+  disappears on its own, which would leave some players too little time to act on it
+  (WCAG 2.2.1). The line stays in the menu until the player updates, and the run screen never
+  shows it.
+- **The music** is cached through one request for the whole file at its first play, since the
+  `<audio>` element asks for byte ranges and the worker keeps no `206` answer.
+- **The end-to-end test of an update** changes the bytes of the built worker rather than serving
+  a second build. The browser compares them at each load.
+- **Installability** is checked in Chromium through the DevTools Protocol. Lighthouse 12 no longer
+  has the PWA audit.
+
 ## Consequences
 
 - **A first visit downloads about 1.4 MB more** in the background, after the page is ready. A
   later visit, online or offline, starts from the cache.
-- **Lighthouse finds the game installable** (#335), since it now has a service worker as well as
-  the manifest.
+- **The game is installable** (#335), since it now has a service worker as well as the manifest.
 - **The content security policy needs no change:** `worker-src` falls back to `script-src 'self'`,
   and the worker is served from the site.
 - **Two end-to-end tests** cover the offline visit and the update during a run.
