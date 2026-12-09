@@ -2,8 +2,12 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 /**
  * The game on a touch screen (#153), in the built app. Fingers are sent through the Chrome
- * DevTools Protocol: Playwright's own touch API taps, but cannot hold, drag or pinch.
+ * DevTools Protocol: Playwright's own touch API taps, but cannot hold, drag or pinch. The protocol
+ * is Chromium's alone, so on the iPhone of WebKit (#346) the tests that need it skip, and the
+ * others run.
  */
+
+const NEEDS_FINGERS = 'Holding, dragging and two fingers need the Chrome DevTools Protocol';
 
 /** A Pixel 7 turned sideways. */
 const LANDSCAPE = { width: 839, height: 412 };
@@ -107,7 +111,11 @@ const viewport = (page: Page) =>
   page.evaluate(() => ({ scrollY: window.scrollY, scale: window.visualViewport?.scale ?? 1 }));
 
 test.describe('on a touch screen', { tag: '@touch' }, () => {
-  test('plays by touch: the fire button shoots and the stick steers', async ({ page }) => {
+  test('plays by touch: the fire button shoots and the stick steers', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', NEEDS_FINGERS);
     await page.setViewportSize(LANDSCAPE);
     const errors = await startRun(page);
     const touch = await fingers(page);
@@ -137,7 +145,11 @@ test.describe('on a touch screen', { tag: '@touch' }, () => {
     expect(errors).toEqual([]);
   });
 
-  test('keeps the page still: no scroll, no pull-to-refresh, no zoom', async ({ page }) => {
+  test('keeps the page still: no scroll, no pull-to-refresh, no zoom', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', NEEDS_FINGERS);
     await page.setViewportSize(LANDSCAPE);
     await startRun(page);
     const touch = await fingers(page);
@@ -225,9 +237,14 @@ test.describe('on a touch screen', { tag: '@touch' }, () => {
     await dialog.getByRole('button', { name: 'Quit to menu' }).tap();
 
     await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    // Playwright's WebKit lacks `overscroll-behavior`, which Safari on iOS has had since 16.
     expect(
-      await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY),
-    ).toBe('auto');
+      await page.evaluate(() =>
+        CSS.supports('overscroll-behavior', 'none')
+          ? getComputedStyle(document.documentElement).overscrollBehaviorY
+          : 'unsupported',
+      ),
+    ).toMatch(/^(auto|unsupported)$/);
   });
 });
 

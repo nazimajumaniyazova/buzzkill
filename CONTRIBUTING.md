@@ -20,7 +20,7 @@ pnpm lint           # ESLint, Stylelint, Sherif, Knip, dependency-cruiser, CSpel
 pnpm test           # Vitest, all projects; pnpm test:coverage adds coverage
 pnpm test:storybook # every story in Chromium; once: pnpm --filter @buzzkill/ui exec playwright install chromium
 pnpm test:visual    # every story against its reference picture, which only CI's Linux matches
-pnpm test:e2e       # the built app in Chromium, on a Pixel 7 and a desktop; the same browser
+pnpm test:e2e       # the built app in Chromium and WebKit, on phones and desktops (#153, #346)
 pnpm storybook      # Storybook of the design system on http://localhost:6006
 pnpm bench          # benchmarks of the engine and the game
 pnpm assets         # regenerate the atlases, WAVs and asset manifest after changing art or a sound
@@ -38,8 +38,12 @@ in Playwright's Chromium, runs its play function and fails on an accessibility v
 needs the browser installed once (the command above) and runs in CI on every pull request. The
 same Chromium runs `pnpm test:e2e`: Playwright builds the web app, serves it with `vite preview`
 and plays it on an emulated Pixel 7, with touch gestures, and on a desktop with a mouse (#153).
-A second build has a backend's address, and the tests tagged `@backend` answer its requests with
-the fake of `e2e/fake-backend.ts`: a run sent, shown on the board and watched again (#329).
+WebKit, Safari's engine, plays it on an iPhone 15 and a desktop (#346), and needs installing once:
+`pnpm --filter @buzzkill/web exec playwright install webkit`. The gestures that hold, drag or use
+two fingers go through the Chrome DevTools Protocol, so on the iPhone those tests skip. A second
+build has a backend's address, and the tests tagged `@backend` answer its requests with the fake
+of `e2e/fake-backend.ts`, in both engines: a run sent, shown on the board and watched again
+(#329).
 It runs in CI on every pull request as the **E2E** check. The
 **Accessibility** page of that Storybook names the WAI-ARIA pattern of every component and walks
 through each with the keyboard; a new component gets its pattern as the `docs.subtitle` of its

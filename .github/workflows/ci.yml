@@ -235,13 +235,20 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          # Its own key: a cache saved with Chromium alone would be found and never get WebKit.
+          key: playwright-chromium-webkit-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
-      # The Chromium of the Storybook tests: @playwright/test and playwright are one release.
-      - name: Install Playwright Chromium
-        run: pnpm --filter @buzzkill/web exec playwright install chromium
+      # The Chromium of the Storybook tests, and WebKit, Safari's engine (#346): @playwright/test
+      # and playwright are one release.
+      - name: Install Playwright Chromium and WebKit
+        run: pnpm --filter @buzzkill/web exec playwright install chromium webkit
 
-      # The built app on an emulated Pixel 7, by touch, and on a desktop (#153).
+      # The system libraries WebKit needs, which the runner lacks and no cache keeps.
+      - name: Install the libraries of WebKit
+        run: pnpm --filter @buzzkill/web exec playwright install-deps webkit
+
+      # The built app in Chromium on a Pixel 7, by touch, and on a desktop (#153), and in WebKit on
+      # an iPhone 15 and a desktop (#346).
       - name: Run the end-to-end tests
         run: pnpm test:e2e
 
