@@ -1,6 +1,6 @@
 # ADR-0022: Playing offline, and updating between runs
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Nazima Jumaniyazova
 
@@ -127,8 +127,24 @@ tests.
 
 ## Decision
 
-To be taken by the owner.
+The owner chose **A** on 2026-12-09 and agreed to the dependency `vite-plugin-pwa`, with the
+Workbox modules it brings.
+
+- **`generateSW` in prompt mode.** The plugin writes the service worker at build time; the app
+  registers it and decides when a waiting version takes over, as "The update between runs"
+  describes.
+- **Precached:** the code, the atlases and the Ogg sound effects, about 1.4 MB.
+- **Cached at runtime:** the WAV fallbacks where the browser asks for them, and the music at its
+  first play, served with range requests.
+- **The manifest** stays the file of #334; the plugin does not write one.
 
 ## Consequences
 
-To be written with the decision.
+- **A first visit downloads about 1.4 MB more** in the background, after the page is ready. A
+  later visit, online or offline, starts from the cache.
+- **Lighthouse finds the game installable** (#335), since it now has a service worker as well as
+  the manifest.
+- **The content security policy needs no change:** `worker-src` falls back to `script-src 'self'`,
+  and the worker is served from the site.
+- **Two end-to-end tests** cover the offline visit and the update during a run.
+- **A deploy reaches a player** at their next visit to the menu, not in the middle of a run.
