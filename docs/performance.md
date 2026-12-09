@@ -424,8 +424,9 @@ The LCP is within 160 ms of its budget, the closest of the four.
 | The music in a build (ADR-0018)         | 3 MB, 3,000,000 bytes | 1,658 kB in 2 files: the Ogg and its AAC copy        | The same plugin: the files whose name starts with `music-`                                |
 
 The service worker downloads the precache once, in the background after the first visit
-(ADR-0022): on 2026-12-09, 26 files and 1,406 kB, the page, every chunk, the atlases and the Ogg
-sounds, without the music or the WAV fallbacks. The build prints it as `precache 26 entries`.
+(ADR-0022): on 2026-12-09, 32 files and 1,464 kB, the page, every chunk, the atlases, the Ogg
+sounds, the web manifest and its icons, without the music or the WAV fallbacks. The build prints
+it as `precache 32 entries`.
 
 The build prints the second and third lines every time, for example
 `Game assets: 967.0 kB of the 1000.0 kB budget (97%), 22 files`, and fails above either budget.

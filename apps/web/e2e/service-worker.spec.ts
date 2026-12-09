@@ -111,4 +111,33 @@ test.describe('the game from its service worker', { tag: '@mouse' }, () => {
     }
     expect(errors).toEqual([]);
   });
+
+  // Lighthouse 12 no longer audits installability, and Chromium's own list of installability
+  // errors comes back empty in a headless browser even for a page without a manifest. So the test
+  // checks Chrome's criteria one by one: the manifest the page links, parsed without an error,
+  // with a name, a start address, an app's display and icons of 192 and 512 pixels, on a page that
+  // a service worker controls.
+  test('can be installed', async ({ page }) => {
+    await page.goto('/');
+    await installWorker(page);
+    const session = await page.context().newCDPSession(page);
+
+    const { url, errors, data } = await session.send('Page.getAppManifest');
+
+    expect(url).toMatch(/\/manifest\.webmanifest$/);
+    expect(errors).toEqual([]);
+    // The manifest is the file of #334 in `public`; the assertions below check what it holds.
+    const manifest = JSON.parse(data ?? '{}') as {
+      readonly name?: string;
+      readonly start_url?: string;
+      readonly display?: string;
+      readonly icons?: readonly { readonly sizes?: string }[];
+    };
+    expect(manifest.name).toBe('Buzzkill');
+    expect(manifest.start_url).toBe('/');
+    expect(['fullscreen', 'standalone', 'minimal-ui']).toContain(manifest.display);
+    const sizes = (manifest.icons ?? []).map((icon) => icon.sizes);
+    expect(sizes).toContain('192x192');
+    expect(sizes).toContain('512x512');
+  });
 });
