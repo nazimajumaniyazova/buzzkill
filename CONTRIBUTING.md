@@ -31,11 +31,14 @@ pnpm format:check   # Prettier
 
 `pnpm lint` runs ESLint, Stylelint, Sherif, Knip, dependency-cruiser and CSpell; `pnpm lint:fix`
 applies the autofixes. `pnpm test` runs every Vitest project; `pnpm test:coverage` enforces the
-80% thresholds of `engine` and `game`. `pnpm test:storybook` renders every story of `packages/ui`
+coverage thresholds of the root `vitest.config.ts`: 80% for `engine`, `game` and `server`, and
+what `ui`, `art` and `apps/web` held when theirs were set (#330). `pnpm test:storybook` renders every story of `packages/ui`
 in Playwright's Chromium, runs its play function and fails on an accessibility violation; it
 needs the browser installed once (the command above) and runs in CI on every pull request. The
 same Chromium runs `pnpm test:e2e`: Playwright builds the web app, serves it with `vite preview`
 and plays it on an emulated Pixel 7, with touch gestures, and on a desktop with a mouse (#153).
+A second build has a backend's address, and the tests tagged `@backend` answer its requests with
+the fake of `e2e/fake-backend.ts`: a run sent, shown on the board and watched again (#329).
 It runs in CI on every pull request as the **E2E** check. The
 **Accessibility** page of that Storybook names the WAI-ARIA pattern of every component and walks
 through each with the keyboard; a new component gets its pattern as the `docs.subtitle` of its

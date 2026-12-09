@@ -104,7 +104,8 @@ diagrams and the runtime data flow.
   the 1 MB limit per tracked file, CSpell); `pnpm lint:fix` applies the autofixes. The build of
   `apps/web` fails when the game's images and sounds pass their 1 MB budget (#135).
 - `pnpm test` runs every Vitest project once; `pnpm test:watch` watches; `pnpm test:coverage` adds
-  v8 coverage with 80% thresholds for `engine` and `game`.
+  v8 coverage with thresholds: 80% for `engine`, `game` and `server`, and for `ui`, `art` and
+  `apps/web` the coverage they had when theirs were set (#330).
 - `pnpm bench` runs the Vitest benchmarks (`*.bench.ts`) once; each prints a comparison table.
 - `pnpm --filter @buzzkill/web budget` checks the last build's JavaScript and CSS against their gzip
   budgets, as CI's Build job does (#285).
@@ -113,7 +114,8 @@ diagrams and the runtime data flow.
 - `pnpm --filter @buzzkill/web color-vision` shows the game, its sprites and the help screen under
   simulated protanopia, deuteranopia and tritanopia in `docs/accessibility/color-vision/` (#313).
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
-  `vite preview`, in Chromium on an emulated Pixel 7 and a desktop.
+  `vite preview`, in Chromium on an emulated Pixel 7 and a desktop; the tests tagged `@backend`
+  run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
 - `pnpm assets` regenerates the game's atlases, the WAV fallbacks and the asset manifest after a
   change to `packages/art`, a sound or a pipeline setting (ADR-0016); a test fails until then.
 - `pnpm db:start` starts the local Supabase database from `supabase/migrations` (Docker),
