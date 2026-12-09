@@ -46,6 +46,18 @@ describe('contentSecurityPolicy', () => {
     );
   });
 
+  it("adds the error tracker's ingest origin only for a production build given its DSN", () => {
+    const tracker = {
+      VITE_SENTRY_DSN:
+        'https://0123456789abcdef0123456789abcdef@o4508000000000000.ingest.de.sentry.io/45080000',
+    };
+
+    expect(contentSecurityPolicy({ PROD: true, ...WEBSITE, ...tracker })).toBe(
+      policyWith("'self' https://gateway.umami.is https://o4508000000000000.ingest.de.sentry.io"),
+    );
+    expect(contentSecurityPolicy({ PROD: false, ...tracker })).toBe(policyWith("'self'"));
+  });
+
   it('leaves out what the app itself would refuse to use', () => {
     expect(
       contentSecurityPolicy({

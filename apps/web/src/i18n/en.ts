@@ -9,7 +9,7 @@ import {
 } from '@buzzkill/game';
 
 import { NICKNAME_LENGTH, type NicknameProblem } from '../backend/nickname';
-import type { ErrorArea } from '../errors/report-error';
+import type { ErrorArea } from '../errors/error-report';
 import type { MotionChoice } from '../motion';
 import type { ThemeChoice } from '../theme';
 import type { Format } from './format';
