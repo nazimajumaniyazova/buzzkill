@@ -22,12 +22,19 @@ export default defineConfig({
         // React bootstrap: finds #root and renders. It runs only in a browser and holds no logic.
         'apps/web/src/main.tsx',
       ],
-      // The engine and the simulation are pure logic and must stay well covered. The React
-      // shell and the design system get thresholds once they have components (stages 4 and 5).
+      // The engine, the simulation and the server are pure logic and must stay well covered.
+      // The design system, the art and the shell hold their thresholds at the coverage they had
+      // when these were set (#330), rounded down, so that coverage does not slip unnoticed. Their
+      // branches sit lower: some run only in a real browser, in the Storybook tests and the
+      // end-to-end specs, which this report does not count. Scripts, stories and generated files
+      // are not the product's code, so they are left out above.
       thresholds: {
         'packages/engine/src/**': headlessThresholds,
         'packages/game/src/**': headlessThresholds,
         'packages/server/src/**': headlessThresholds,
+        'packages/ui/src/**': { lines: 96, functions: 98, branches: 89, statements: 96 },
+        'packages/art/src/**': { lines: 100, functions: 100, branches: 90, statements: 100 },
+        'apps/web/src/**': { lines: 96, functions: 93, branches: 94, statements: 96 },
       },
     },
   },

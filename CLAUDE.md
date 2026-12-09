@@ -104,7 +104,8 @@ diagrams and the runtime data flow.
   the 1 MB limit per tracked file, CSpell); `pnpm lint:fix` applies the autofixes. The build of
   `apps/web` fails when the game's images and sounds pass their 1 MB budget (#135).
 - `pnpm test` runs every Vitest project once; `pnpm test:watch` watches; `pnpm test:coverage` adds
-  v8 coverage with 80% thresholds for `engine` and `game`.
+  v8 coverage with thresholds: 80% for `engine`, `game` and `server`, and for `ui`, `art` and
+  `apps/web` the coverage they had when theirs were set (#330).
 - `pnpm bench` runs the Vitest benchmarks (`*.bench.ts`) once; each prints a comparison table.
 - `pnpm --filter @buzzkill/web budget` checks the last build's JavaScript and CSS against their gzip
   budgets, as CI's Build job does (#285).
