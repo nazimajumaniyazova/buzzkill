@@ -28,7 +28,7 @@ continue from 0010.
 | [0007](0007-backend.md)                           | The backend                                   | Accepted |
 | [0019](0019-analytics.md)                         | Analytics without cookies                     | Accepted |
 | [0008](0008-workers-and-offscreen-canvas.md)      | The game in a Web Worker with OffscreenCanvas | Accepted |
-| [0021](0021-errors-and-vitals-from-production.md) | Errors and web vitals from production         | Proposed |
+| [0021](0021-errors-and-vitals-from-production.md) | Errors and web vitals from production         | Accepted |
 
 ## Template
 

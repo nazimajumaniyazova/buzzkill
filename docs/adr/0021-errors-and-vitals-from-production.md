@@ -1,6 +1,6 @@
 # ADR-0021: Errors and web vitals from production
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Nazima Jumaniyazova
 
@@ -116,8 +116,34 @@ secrets, and adds the DSN as `VITE_SENTRY_DSN` to Vercel's production environmen
 
 ## Decision
 
-To be taken by the owner.
+The owner chose the recommendation on 2026-12-09 and agreed to the three dependencies:
+`@sentry/browser`, `@sentry/vite-plugin` and `web-vitals`.
+
+- **Errors: Sentry**, on the free Developer plan in the EU region.
+  - `reportError` loads the SDK with a dynamic import on its first report and sends through it.
+  - The SDK sends no personal data, and the project does not store IP addresses.
+  - Only production builds with a DSN send anything.
+- **Source maps** are uploaded by the Vite plugin during the production build on Vercel and deleted
+  from the output, so they are never served.
+- **Vitals: `web-vitals` to Umami.** LCP, INP and CLS of a page go to Umami as an event with the
+  value and its rating, under the same rules as the other events: production only, and nothing
+  while the browser asks for Do Not Track or Global Privacy Control.
+
+What the owner sets up, since the agent creates no accounts:
+
+- **The Sentry account and project**, in the EU region, with IP addresses not stored.
+- **`VITE_SENTRY_DSN`** in Vercel's production environment. A DSN is public by design; it only
+  lets a page send events.
+- **`SENTRY_AUTH_TOKEN`** in Vercel's production environment, marked sensitive, with only the
+  scope that uploads source maps. It has no `VITE_` prefix, so Vite never puts it in the bundle,
+  and it is never committed.
 
 ## Consequences
 
-To be written with the decision.
+- **The content security policy** lets the page connect to Sentry's ingest domain in the EU.
+- **The main chunk does not grow**: the SDK is a chunk of its own that a page without an error
+  never downloads. An error that stops the page before the chunk loads is lost.
+- **The free plan's 5,000 errors a month** are enough for a game of this size; past them, Sentry
+  drops events until the month resets.
+- **Umami's Hobby plan** takes the three vitals of each page view along with the game's events.
+- **`docs/architecture.md` and the threat model** name Sentry and what it receives.
