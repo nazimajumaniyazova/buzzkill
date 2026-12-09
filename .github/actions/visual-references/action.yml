@@ -1,0 +1,25 @@
+name: Take the visual references
+description: >-
+  Takes a reference picture of every story of packages/ui on this Linux runner (ADR-0020) and
+  uploads them as one tar archive, the artifact visual-references. The archive holds every
+  reference, so extracting it after deleting the old ones also drops the pictures of removed
+  stories. CONTRIBUTING.md says how to commit them. Needs Chromium installed.
+
+runs:
+  using: composite
+  steps:
+    - name: Take the pictures
+      shell: bash
+      run: |
+        find packages/ui/src -path '*/__screenshots__/*' -name '*-linux.png' -delete
+        pnpm test:visual --update
+        find packages/ui/src -path '*/__screenshots__/*' -name '*-linux.png' -print0 |
+          tar --create --file visual-references.tar --null --files-from -
+
+    - name: Upload the pictures
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: visual-references
+        path: visual-references.tar
+        if-no-files-found: error
+        retention-days: 7

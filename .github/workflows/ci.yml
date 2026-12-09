@@ -129,6 +129,46 @@ jobs:
       - name: Run the Storybook tests
         run: pnpm test:storybook
 
+  # Visual regression (ADR-0020, #331): every story, in the day and the night theme, against its
+  # reference picture, taken on this same Linux image. On a difference the job uploads the actual
+  # pictures with their diffs, and a new set of references to commit if the change is intended.
+  visual:
+    name: Visual
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js, pnpm and dependencies
+        uses: ./.github/actions/setup
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        run: pnpm --filter @buzzkill/ui exec playwright install chromium
+
+      - name: Compare the stories with their pictures
+        id: compare
+        run: pnpm test:visual
+
+      - name: Upload the differences
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: visual-differences
+          path: packages/ui/.vitest/attachments/src/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Take new references
+        if: failure() && steps.compare.outcome == 'failure'
+        uses: ./.github/actions/visual-references
+
   # The backend (ADR-0007): a local Supabase stack in Docker, its database built from the
   # migrations, tested with pgTAP and compared with the database types the web app imports; then
   # runs played through the submit-run function, bundled from this commit (#218).

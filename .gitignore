@@ -18,6 +18,12 @@ coverage/
 # Test artifacts
 playwright-report/
 test-results/
+# Vitest's attachments: the actual pictures and diffs of a failed visual comparison.
+.vitest/
+# Visual references are taken on CI's Linux only (ADR-0020); a local run writes its own.
+**/__screenshots__/**/*-win32.png
+**/__screenshots__/**/*-darwin.png
+visual-references.tar
 
 # Environment
 .env
