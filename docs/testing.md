@@ -100,6 +100,10 @@ Filled in #328:
   security policy refuses, and the error in the console cost the score. Lighthouse now sends
   `x-vercel-skip-toolbar`, and the threshold is 0.95.
 
+- **The Visual job failed on main** since its first run: the night picture of the radio group's
+  `Night` story differed from what CI draws in 2 pixels of the legend's antialiasing, the same 2
+  in every run. The reference is now the picture the Visual job draws on main.
+
 Filed:
 
 - **#346:** the end-to-end tests run only in Chromium; the plan also asks for WebKit and an iPhone.
