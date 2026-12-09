@@ -1,22 +1,29 @@
-/** The part of the page an error boundary guards: the whole shell, or a run of the game. */
-export type ErrorArea = 'shell' | 'game';
-
-/** Where an unexpected error was seen, and what React knows about it. */
-export interface ErrorReport {
-  /** The boundary that caught it, React's root for an error none caught, or the window. */
-  readonly source: ErrorArea | 'react' | 'window';
-  /** The components from the root down to the one that threw, when React knows them. */
-  readonly componentStack?: string | undefined;
-}
+import type { ErrorReport } from './error-report';
+import { createErrorTracker, type ErrorTracker, errorTrackerOf } from './error-tracker';
 
 /**
- * The one way out for an unexpected error (#113): the console today, the error tracker of stage
- * 11 later, so that change touches this function alone. Expected failures, such as a file that did
- * not load, are results the player sees instead (CLAUDE.md).
+ * The error tracker of this build (ADR-0021): Sentry in a production build given a DSN, nothing
+ * otherwise. Built once from the build's constants, as `reportError` is called from anywhere,
+ * even before React renders; it loads the SDK only with the first error.
  */
-export function reportError(error: unknown, report: ErrorReport): void {
+const BUILD_TRACKER = createErrorTracker({
+  dsn: errorTrackerOf(import.meta.env)?.dsn ?? null,
+  load: async (dsn) => (await import('./sentry')).createSentrySender(dsn),
+});
+
+/**
+ * The one way out for an unexpected error (#113): the console, and the error tracker of the
+ * build. Expected failures, such as a file that did not load, are results the player sees instead
+ * (CLAUDE.md).
+ */
+export function reportError(
+  error: unknown,
+  report: ErrorReport,
+  tracker: ErrorTracker = BUILD_TRACKER,
+): void {
   const details = report.componentStack === undefined ? [] : [report.componentStack];
   console.error(`[buzzkill] Unexpected error (${report.source})`, error, ...details);
+  tracker.capture(error, report);
 }
 
 /**

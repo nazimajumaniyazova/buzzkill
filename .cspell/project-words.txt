@@ -64,6 +64,9 @@ RGBA
 scroller
 securitypolicyviolation
 Sinestesia
+sntry
+sntrys
+sntryu
 splitmix
 statechart
 subcomponents
