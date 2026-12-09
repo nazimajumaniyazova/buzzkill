@@ -19,6 +19,7 @@ pnpm typecheck      # tsc --noEmit in every package; in ui, cmk first writes the
 pnpm lint           # ESLint, Stylelint, Sherif, Knip, dependency-cruiser, CSpell
 pnpm test           # Vitest, all projects; pnpm test:coverage adds coverage
 pnpm test:storybook # every story in Chromium; once: pnpm --filter @buzzkill/ui exec playwright install chromium
+pnpm test:visual    # every story against its reference picture, which only CI's Linux matches
 pnpm test:e2e       # the built app in Chromium, on a Pixel 7 and a desktop; the same browser
 pnpm storybook      # Storybook of the design system on http://localhost:6006
 pnpm bench          # benchmarks of the engine and the game
@@ -48,6 +49,26 @@ through each with the keyboard; a new component gets its pattern as the `docs.su
 stories, a row on that page and an axe assertion in its test. `pnpm bench` runs the `*.bench.ts` files; in CI, CodSpeed
 runs them on every pull request and fails the check when one gets slower than its threshold
 (ADR-0012).
+
+The **Visual** check compares every story, in the day and the night theme, with its reference
+picture in the `__screenshots__` folder next to its stories (ADR-0020). Fonts and anti-aliasing
+differ between systems, so the references are taken on CI's Ubuntu; `pnpm test:visual` on Windows
+or macOS writes pictures of its own, which git ignores. When a change to the design system changes
+how it looks on purpose, the pull request brings the new references:
+
+1. Get them from Linux. A failed **Visual** check uploads `visual-differences`, the actual
+   pictures and their diffs, and `visual-references`, a full set taken from the branch. The
+   **Visual references** workflow, run on the branch from the Actions tab or with
+   `gh workflow run visual-references.yml --ref <branch>`, uploads the same full set.
+2. Replace the old ones with them, from the root of the repository:
+
+   ```sh
+   git rm -q --ignore-unmatch "packages/ui/*__screenshots__/*-linux.png"
+   gh run download <run-id> --name visual-references
+   tar -xf visual-references.tar
+   ```
+
+3. Look at the changed pictures in the pull request's diff, then commit them.
 
 A new image or sound starts as a source: art in `packages/art`, or a downloaded file with its
 license in `apps/web/assets-src`. `pnpm assets` then generates what the game loads (ADR-0016), and

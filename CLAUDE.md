@@ -106,6 +106,9 @@ diagrams and the runtime data flow.
 - `pnpm test` runs every Vitest project once; `pnpm test:watch` watches; `pnpm test:coverage` adds
   v8 coverage with thresholds: 80% for `engine`, `game` and `server`, and for `ui`, `art` and
   `apps/web` the coverage they had when theirs were set (#330).
+- `pnpm test:visual` compares every story of `packages/ui`, in both themes, with its reference
+  picture (ADR-0020). The references are taken on CI's Linux and only match there; a change that
+  alters how a component looks brings new ones, as CONTRIBUTING.md describes.
 - `pnpm bench` runs the Vitest benchmarks (`*.bench.ts`) once; each prints a comparison table.
 - `pnpm --filter @buzzkill/web budget` checks the last build's JavaScript and CSS against their gzip
   budgets, as CI's Build job does (#285).
@@ -118,8 +121,9 @@ diagrams and the runtime data flow.
   run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
   Service workers are blocked, since Playwright's routes cannot see what one answers, except in
   `e2e/service-worker.spec.ts`, which plays offline and takes an update (ADR-0022).
-- `pnpm assets` regenerates the game's atlases, the WAV fallbacks and the asset manifest after a
-  change to `packages/art`, a sound or a pipeline setting (ADR-0016); a test fails until then.
+- `pnpm assets` regenerates the game's atlases, the WAV fallbacks, the asset manifest and the
+  site's icons in `apps/web/public` (#334) after a change to `packages/art`, a sound or a pipeline
+  setting (ADR-0016); a test fails until then.
 - `pnpm db:start` starts the local Supabase database from `supabase/migrations` (Docker),
   `pnpm db:test` runs the pgTAP tests of `supabase/tests`, and `pnpm db:types` regenerates
   `apps/web/src/backend/database.gen.ts`. CI's Database job runs all three (ADR-0007).

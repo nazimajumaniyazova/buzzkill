@@ -8,7 +8,9 @@ import { CITY_LAYERS, type CityLayer, cityLayer, type TimeOfDay, WORLD_SIZE } fr
 import { explosion, shot, shotTrail } from './effects';
 import { hero } from './heroes';
 import { beetle, dragonfly, firefly, mosquito, moth, wasp } from './insects';
+import { PALETTE } from './palette';
 import { powerUp, type PowerUpKind } from './power-ups';
+import { n } from './svg';
 
 export { CITY_LAYERS, type CityLayer, type PowerUpKind, type TimeOfDay, WORLD_SIZE };
 
@@ -142,4 +144,61 @@ export function frameSvg(name: SpriteName, frame: number): string {
 /** One layer of the city as a standalone SVG document in world pixels. */
 export function cityLayerSvg(time: TimeOfDay, layer: CityLayer): string {
   return svg(WORLD_SIZE.width, WORLD_SIZE.height, cityLayer(time, layer, `city-${time}-${layer}`));
+}
+
+/** The side of the game's icon in its SVG's units; the pipeline renders it at every size asked. */
+export const ICON_SIZE = 512;
+
+/**
+ * What the icon is for, as a web manifest says (#334): `any` keeps its own shape, a rounded tile;
+ * `maskable` is cut by the system to a circle or a rounded square, so its background fills the square
+ * and its picture keeps to the safe zone, a circle of 40% of the size around the center.
+ */
+export type IconPurpose = 'any' | 'maskable';
+
+/** Where the icon draws: the corner radius of its tile and the wasp's box, in `ICON_SIZE` units. */
+export interface IconLayout {
+  readonly cornerRadius: number;
+  readonly sprite: {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+  };
+}
+
+/** How much larger than its frame the wasp is drawn: as large as each purpose allows. */
+const ICON_SCALE: Record<IconPurpose, number> = { any: 1.75, maskable: 1.2 };
+
+export function iconLayout(purpose: IconPurpose): IconLayout {
+  const { width, height } = SPRITES.wasp;
+  const scale = ICON_SCALE[purpose];
+  return {
+    cornerRadius: purpose === 'any' ? ICON_SIZE * 0.1875 : 0,
+    sprite: {
+      x: (ICON_SIZE - width * scale) / 2,
+      y: (ICON_SIZE - height * scale) / 2,
+      width: width * scale,
+      height: height * scale,
+    },
+  };
+}
+
+/**
+ * The icon of the game as a standalone SVG document (#334): the wasp, the first insect a player
+ * meets, on the day sky, the color of the interface's canvas in the day theme.
+ */
+export function iconSvg(purpose: IconPurpose): string {
+  const { cornerRadius, sprite } = iconLayout(purpose);
+  const scale = sprite.width / SPRITES.wasp.width;
+  const size = String(ICON_SIZE);
+  const center = String(ICON_SIZE / 2);
+  return svg(
+    ICON_SIZE,
+    ICON_SIZE,
+    `<rect width="${size}" height="${size}" rx="${String(cornerRadius)}" fill="${PALETTE.blueMist}"/>` +
+      `<circle cx="${center}" cy="${center}" r="${String(ICON_SIZE * 0.36)}" fill="${PALETTE.white}" opacity="0.55"/>` +
+      `<g transform="translate(${String(n(sprite.x))} ${String(n(sprite.y))}) scale(${String(scale)})">` +
+      `${SPRITES.wasp.draw(0, `icon-${purpose}-wasp`)}</g>`,
+  );
 }

@@ -10,6 +10,8 @@ export const PATHS = {
   sounds: join(WEB, 'assets-src/sounds'),
   /** The generated files the game loads, and their manifest. */
   output: join(WEB, 'src/assets'),
+  /** The files served as they are at the root of the site: the icons and the web manifest. */
+  public: join(WEB, 'public'),
   /** The track a run streams (#161), which the manifest does not list. */
   musicTrack: join(WEB, 'src/game/music-track.ts'),
   /** The source, author and license of every file the game ships (#134). */
