@@ -1,11 +1,12 @@
-import { statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
-import { cityLayerSvg, frameSvg } from '@buzzkill/art';
+import { cityLayerSvg, frameSvg, iconSvg } from '@buzzkill/art';
 import { Resvg } from '@resvg/resvg-js';
 import { OggVorbisDecoder } from '@wasm-audio-decoders/ogg-vorbis';
 import sharp from 'sharp';
 
+import { FAVICON, type IconFile, ICONS } from './icons';
 import { atlasFile, backgroundFile, renderManifest, wavFile } from './manifest';
 import { MANIFEST_FILE, PATHS, readSound } from './paths';
 import { type AtlasPlan, type BackgroundPlan, planAssets, SETTINGS, type SoundPlan } from './plan';
@@ -14,8 +15,8 @@ import { encodeWav } from './wav';
 /**
  * Generates the files the game loads (ADR-0016): rasterizes every frame of the art with resvg,
  * packs the frames into WebP atlases with sharp, encodes each layer of the city, writes a WAV
- * fallback for each Ogg sound and the typed manifest. Run with `pnpm assets` after changing the
- * art, a sound or a setting; the manifest test fails until then.
+ * fallback for each Ogg sound and the typed manifest, and renders the icons of the site (#334). Run
+ * with `pnpm assets` after changing the art, a sound or a setting; a test fails until then.
  */
 async function main(): Promise<void> {
   const plan = planAssets(readSound);
@@ -29,6 +30,10 @@ async function main(): Promise<void> {
     await writeWav(sound);
   }
   writeFileSync(join(PATHS.output, MANIFEST_FILE), renderManifest(plan));
+  writeFileSync(join(PATHS.public, FAVICON), iconSvg('any'));
+  for (const icon of ICONS) {
+    await writeIcon(icon);
+  }
 
   const files = [
     ...plan.atlases.map((atlas) => atlasFile(atlas.name)),
@@ -38,8 +43,25 @@ async function main(): Promise<void> {
   ];
   for (const file of files) {
     const kilobytes = (statSync(join(PATHS.output, file)).size / 1024).toFixed(1);
-    process.stdout.write(`${file.padEnd(22)}${kilobytes.padStart(8)} kB\n`);
+    process.stdout.write(`${file.padEnd(26)}${kilobytes.padStart(8)} kB\n`);
   }
+  for (const file of [FAVICON, ...ICONS.map((icon) => icon.file)]) {
+    const kilobytes = (statSync(join(PATHS.public, file)).size / 1024).toFixed(1);
+    process.stdout.write(`${file.padEnd(26)}${kilobytes.padStart(8)} kB\n`);
+  }
+}
+
+/** One size of the icon, rendered from its SVG and compressed without loss. */
+async function writeIcon(icon: IconFile): Promise<void> {
+  const target = join(PATHS.public, icon.file);
+  mkdirSync(dirname(target), { recursive: true });
+  const png = new Resvg(iconSvg(icon.purpose), {
+    fitTo: { mode: 'width', value: icon.size },
+    font: { loadSystemFonts: false },
+  })
+    .render()
+    .asPng();
+  await sharp(png).png({ compressionLevel: 9 }).toFile(target);
 }
 
 async function writeAtlas(atlas: AtlasPlan): Promise<void> {
