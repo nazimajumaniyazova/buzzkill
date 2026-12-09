@@ -6,6 +6,7 @@ import {
   CITY_LAYERS,
   cityLayerSvg,
   frameSvg,
+  iconSvg,
   type SpriteArt,
   type SpriteName,
   SPRITES,
@@ -16,7 +17,7 @@ import {
 const NAMES = Object.keys(SPRITES) as SpriteName[];
 const TIMES: readonly TimeOfDay[] = ['day', 'night'];
 
-/** Every frame of every sprite, then every layer of both cities. */
+/** Every frame of every sprite, every layer of both cities, and the icons. */
 const DOCUMENTS = [
   ...NAMES.flatMap((name) =>
     Array.from({ length: SPRITES[name].frames }, (_, frame) => ({
@@ -27,6 +28,8 @@ const DOCUMENTS = [
   ...TIMES.flatMap((time) =>
     CITY_LAYERS.map((layer) => ({ label: `${time} ${layer}`, svg: cityLayerSvg(time, layer) })),
   ),
+  { label: 'icon', svg: iconSvg('any') },
+  { label: 'maskable icon', svg: iconSvg('maskable') },
 ];
 
 /** The part of jsdom's XML parser the tests use; the package itself has no DOM types. */
