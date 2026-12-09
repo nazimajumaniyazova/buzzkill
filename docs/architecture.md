@@ -427,8 +427,9 @@ gesture that starts audio, even when the game has not finished loading yet.
 ### Offline and updates
 
 A production build has a service worker (ADR-0022, #335), which `vite-plugin-pwa` writes with
-Workbox from `apps/web/scripts/offline.ts`. At the first visit it precaches the page, every chunk,
-the atlases, the Ogg sounds and the icons of the web manifest; from the next visit on, the page and the game load from it, with
+Workbox from `apps/web/scripts/offline.ts`. At the first visit it precaches the page, every chunk but
+Sentry's SDK, which could send nothing offline, the atlases, the Ogg sounds and the icons of the web
+manifest; from the next visit on, the page and the game load from it, with
 or without a network. Two kinds of file are cached when first asked for instead: a WAV fallback,
 which only a browser without Ogg loads, and the music. The `<audio>` element asks for the music in
 byte ranges, whose `206` answers the worker does not keep, so at the first play of a track

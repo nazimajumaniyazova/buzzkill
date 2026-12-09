@@ -26,7 +26,9 @@ export const OFFLINE: Partial<VitePWAOptions> = {
   manifest: false,
   workbox: {
     globPatterns: ['**/*.{js,css,html,webp,ogg,png,svg,webmanifest}'],
-    globIgnores: ['**/music-*'],
+    // The music is kept when it first plays, below. Sentry's SDK loads with the first error a
+    // page reports, which it could not send offline anyway (ADR-0021).
+    globIgnores: ['**/music-*', '**/sentry-*'],
     navigateFallback: 'index.html',
     cleanupOutdatedCaches: true,
     runtimeCaching: [

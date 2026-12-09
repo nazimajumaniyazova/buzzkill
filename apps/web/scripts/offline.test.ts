@@ -21,6 +21,10 @@ describe('the service worker of the build (ADR-0022, #335)', () => {
     expect(OFFLINE.workbox?.globIgnores).toContain('**/music-*');
   });
 
+  it("leaves out Sentry's SDK, which has nothing to send to offline (ADR-0021)", () => {
+    expect(OFFLINE.workbox?.globIgnores).toContain('**/sentry-*');
+  });
+
   it('opens the app offline at any of its addresses, a replay link too', () => {
     expect(OFFLINE.workbox?.navigateFallback).toBe('index.html');
   });
