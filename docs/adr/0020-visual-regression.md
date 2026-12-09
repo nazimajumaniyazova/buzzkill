@@ -1,6 +1,6 @@
 # ADR-0020: Visual regression of the design system
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-08
 - **Deciders:** Nazima Jumaniyazova
 
@@ -94,8 +94,24 @@ Vitest browser tests.
 
 ## Decision
 
-To be taken by the owner.
+The owner chose **B** on 2026-12-09: Vitest's `toMatchScreenshot` in the Storybook tests of
+`packages/ui`, compared in CI only.
+
+- **Where it runs.** Every story takes a screenshot of what it renders, after its play function.
+  The comparison is on only when the run asks for it, so
+  `pnpm test:storybook` on Windows renders and checks accessibility as before.
+- **Where the references live.** In git, next to the stories, named after the browser and Linux.
+- **How they change.** A manual workflow takes the references on Ubuntu for a branch and uploads
+  them as an artifact. The author downloads it with `gh run download`, commits the pictures and
+  pushes, so every commit stays the author's and every check runs on it. A failed comparison in a
+  pull request uploads the actual images and the diffs the same way.
 
 ## Consequences
 
-To be written with the decision.
+- **A new job of CI** compares about a hundred pictures on every pull request that touches
+  `packages/ui`.
+- **A change of a token or a component** needs new references in the same pull request; the
+  reviewer sees the old and the new picture in GitHub's diff.
+- **The repository grows** by a few megabytes of PNGs, each under the limit of 1 MB per file.
+- **No account, secret or dependency** is added. If the pictures in git prove too noisy, option A
+  can run the same Vitest browser tests.
