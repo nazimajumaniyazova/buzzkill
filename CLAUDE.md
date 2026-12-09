@@ -106,6 +106,9 @@ diagrams and the runtime data flow.
 - `pnpm test` runs every Vitest project once; `pnpm test:watch` watches; `pnpm test:coverage` adds
   v8 coverage with thresholds: 80% for `engine`, `game` and `server`, and for `ui`, `art` and
   `apps/web` the coverage they had when theirs were set (#330).
+- `pnpm test:visual` compares every story of `packages/ui`, in both themes, with its reference
+  picture (ADR-0020). The references are taken on CI's Linux and only match there; a change that
+  alters how a component looks brings new ones, as CONTRIBUTING.md describes.
 - `pnpm bench` runs the Vitest benchmarks (`*.bench.ts`) once; each prints a comparison table.
 - `pnpm --filter @buzzkill/web budget` checks the last build's JavaScript and CSS against their gzip
   budgets, as CI's Build job does (#285).

@@ -12,6 +12,7 @@
     "build": "storybook build",
     "storybook": "storybook dev --port 6006 --no-open",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",
+    "test:visual": "vitest run --config vitest.visual.config.ts",
     "tokens": "tsx scripts/build-tokens.ts",
     "typecheck": "cmk && tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json"
   },

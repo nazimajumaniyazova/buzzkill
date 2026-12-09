@@ -80,6 +80,7 @@ typechecks
 Umami
 unhandledrejection
 unhover
+unmatch
 unrs
 unstub
 valuetext

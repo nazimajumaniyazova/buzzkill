@@ -28,6 +28,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "pnpm --filter @buzzkill/web test:e2e",
     "test:storybook": "pnpm --filter @buzzkill/ui test:storybook",
+    "test:visual": "pnpm --filter @buzzkill/ui test:visual",
     "test:watch": "vitest",
     "typecheck": "turbo run typecheck typecheck:root",
     "typecheck:root": "tsc --noEmit -p tsconfig.json"
