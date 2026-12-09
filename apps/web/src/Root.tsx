@@ -1,5 +1,6 @@
 import { type JSX, useState } from 'react';
 
+import { browserAnalytics } from './analytics/browser-analytics';
 import { App } from './App';
 import { ErrorBoundary } from './ErrorBoundary';
 import { ErrorScreen } from './ErrorScreen';
@@ -30,6 +31,8 @@ function ShellErrorScreen({ onRestart }: { readonly onRestart: () => void }): JS
  */
 export function Root(): JSX.Element {
   const [generation, setGeneration] = useState(0);
+  // One for the page, which outlives a restart: it measures the page's vitals once (#333).
+  const [analytics] = useState(browserAnalytics);
 
   return (
     <ErrorBoundary
@@ -43,7 +46,7 @@ export function Root(): JSX.Element {
         />
       }
     >
-      <App />
+      <App analytics={analytics} />
     </ErrorBoundary>
   );
 }

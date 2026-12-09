@@ -16,6 +16,8 @@ export const BUDGETS: Readonly<Record<string, number>> = {
   replays: 2000,
   // Only at ?debug=1 (#278).
   'debug-overlay': 2000,
+  // The web vitals, only on a page that counts (#333).
+  'web-vitals': 4000,
 };
 
 /** A chunk of the build, by its name without the hash, and its size in gzip bytes. */

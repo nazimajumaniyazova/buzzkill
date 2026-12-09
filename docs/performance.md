@@ -121,6 +121,7 @@ drawer, so the update is the difference; the panel writes its numbers four times
 - **The Core Web Vitals.** Google's thresholds of "good". LCP and CLS come from Lighthouse's
   mobile run of the start page. INP needs real interactions, so the lab checks Total Blocking Time
   instead, under the same 200 ms, and INP is read by hand from the Performance panel while playing.
+  Production measures all three on the players' devices (#333).
   The game collects no field data of the Core Web Vitals: Umami counts plays, not timings
   (ADR-0019).
 - **No allocations.** After warm-up, a frame of the game makes no objects, so the garbage
@@ -133,14 +134,15 @@ CI's Build job checks the JavaScript and CSS of every build against these, in gz
 fails above one, or for a new chunk that has none. Each lazy chunk's budget was set on 2026-12-02
 about a fifth above its size then, so a change that makes one grow says so in its pull request.
 
-| Chunk           | What it holds                                       | Budget | Size on 2026-12-02 |
-| --------------- | --------------------------------------------------- | ------ | ------------------ |
-| shell           | the main chunk and the stylesheet, before Play      | 150 kB | 115.6 kB           |
-| `game-chunk`    | the run: the game, the engine, the drawing, the HUD | 30 kB  | 23.9 kB            |
-| `dist`          | supabase-js, named by Vite after its entry's folder | 70 kB  | 57.2 kB            |
-| `BackendBoards` | the boards and the profile, with TanStack Query     | 16 kB  | 13.3 kB            |
-| `replays`       | reading a stored replay                             | 2 kB   | 0.6 kB             |
-| `debug-overlay` | the overlay of `?debug=1`                           | 2 kB   | 1.0 kB             |
+| Chunk           | What it holds                                       | Budget | Size on 2026-12-02    |
+| --------------- | --------------------------------------------------- | ------ | --------------------- |
+| shell           | the main chunk and the stylesheet, before Play      | 150 kB | 115.6 kB              |
+| `game-chunk`    | the run: the game, the engine, the drawing, the HUD | 30 kB  | 23.9 kB               |
+| `dist`          | supabase-js, named by Vite after its entry's folder | 70 kB  | 57.2 kB               |
+| `BackendBoards` | the boards and the profile, with TanStack Query     | 16 kB  | 13.3 kB               |
+| `replays`       | reading a stored replay                             | 2 kB   | 0.6 kB                |
+| `debug-overlay` | the overlay of `?debug=1`                           | 2 kB   | 1.0 kB                |
+| `web-vitals`    | measuring the vitals, on a page that counts (#333)  | 4 kB   | 3.2 kB, on 2026-12-09 |
 
 The job's summary shows a table of every chunk against main: every push to main keeps its sizes in
 the Actions cache, and a pull request reads the latest. `pnpm --filter @buzzkill/web budget`
@@ -413,6 +415,31 @@ Its first run, on the preview of #299 on 2026-12-03, judged by the median of thr
 | The first, still cold | 0.82  | 1,689 ms | 2,078 ms | 642 ms              | 0   |
 
 The LCP is within 160 ms of its budget, the closest of the four.
+
+## From production (#333)
+
+The budgets above are measured in the lab. Production measures them on the players' devices
+(ADR-0021): a page that counts sends its LCP, INP and CLS to Umami, as the event `web_vital`.
+
+- **What is sent.** One event per metric and page view, when web-vitals settles it, at the first
+  time the page is hidden. It carries the metric's name, its value and its rating against Google's
+  thresholds: LCP and INP in whole milliseconds, CLS to three decimals. Nothing else; the event
+  goes out as the game's other events do (ADR-0019).
+- **Who is measured.** Only production builds with Umami's website id, and no browser that sends
+  Do Not Track or Global Privacy Control. A page that counts nothing never downloads web-vitals.
+- **Where to read them.** In Umami, the website's **Events** list `web_vital`; its properties give
+  the counts per `metric` and `rating`. A percentile needs the values themselves: export the
+  website's data once a week and take the 75th percentile of `value` per metric, as Google does.
+
+The first week of production against the budgets:
+
+| Metric | Budget | p75 of the first week | Share rated good | Page views |
+| ------ | ------ | --------------------- | ---------------- | ---------- |
+| LCP    | 2 s    | —                     | —                | —          |
+| INP    | 200 ms | —                     | —                | —          |
+| CLS    | 0.1    | —                     | —                | —          |
+
+Empty until Umami's account exists and production has counted a week (CONTRIBUTING.md, step 5).
 
 ## Size limits
 

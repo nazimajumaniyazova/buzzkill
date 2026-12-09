@@ -42,6 +42,9 @@ catalog:
   # The server state of the web (#220): the boards and the personal record, with their cache and
   # retries; loaded with the boards, never with the menu
   '@tanstack/react-query': ^5.108.2
+  # Web vitals from production (ADR-0021): LCP, INP and CLS, sent to Umami; loaded only on a page
+  # that counts
+  web-vitals: ^6.2.3
   # Storybook (#76): stories, docs, the a11y addon and interaction tests through the Vitest
   # addon, which runs stories in Playwright's Chromium (vitest browser mode)
   storybook: ^10.6.6
