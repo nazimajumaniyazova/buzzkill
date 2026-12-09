@@ -82,6 +82,9 @@ function english(format: Format) {
       settings: 'Settings',
       help: 'Help',
       achievements: 'Achievements',
+      /** A new version is installed and waits for the player (#335, ADR-0022). */
+      updateReady: 'A new version of the game is ready.',
+      update: 'Update now',
     },
     /** The achievements (#163): their list in the menu and the toast that says one was earned. */
     achievements: {

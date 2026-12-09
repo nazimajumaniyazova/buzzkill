@@ -133,14 +133,15 @@ CI's Build job checks the JavaScript and CSS of every build against these, in gz
 fails above one, or for a new chunk that has none. Each lazy chunk's budget was set on 2026-12-02
 about a fifth above its size then, so a change that makes one grow says so in its pull request.
 
-| Chunk           | What it holds                                       | Budget | Size on 2026-12-02 |
-| --------------- | --------------------------------------------------- | ------ | ------------------ |
-| shell           | the main chunk and the stylesheet, before Play      | 150 kB | 115.6 kB           |
-| `game-chunk`    | the run: the game, the engine, the drawing, the HUD | 30 kB  | 23.9 kB            |
-| `dist`          | supabase-js, named by Vite after its entry's folder | 70 kB  | 57.2 kB            |
-| `BackendBoards` | the boards and the profile, with TanStack Query     | 16 kB  | 13.3 kB            |
-| `replays`       | reading a stored replay                             | 2 kB   | 0.6 kB             |
-| `debug-overlay` | the overlay of `?debug=1`                           | 2 kB   | 1.0 kB             |
+| Chunk                     | What it holds                                            | Budget | Size on 2026-12-02   |
+| ------------------------- | -------------------------------------------------------- | ------ | -------------------- |
+| shell                     | the main chunk and the stylesheet, before Play           | 150 kB | 115.6 kB             |
+| `game-chunk`              | the run: the game, the engine, the drawing, the HUD      | 30 kB  | 23.9 kB              |
+| `dist`                    | supabase-js, named by Vite after its entry's folder      | 70 kB  | 57.2 kB              |
+| `BackendBoards`           | the boards and the profile, with TanStack Query          | 16 kB  | 13.3 kB              |
+| `replays`                 | reading a stored replay                                  | 2 kB   | 0.6 kB               |
+| `debug-overlay`           | the overlay of `?debug=1`                                | 2 kB   | 1.0 kB               |
+| `workbox-window.prod.es5` | registers the service worker after the page loads (#335) | 3 kB   | 2.2 kB on 2026-12-09 |
 
 The job's summary shows a table of every chunk against main: every push to main keeps its sizes in
 the Actions cache, and a pull request reads the latest. `pnpm --filter @buzzkill/web budget`
@@ -421,6 +422,10 @@ The LCP is within 160 ms of its budget, the closest of the four.
 | Any file tracked by git                 | 1 MB, 1,000,000 bytes | 338 kB at most (`pnpm-lock.yaml`)                    | `scripts/check-file-sizes.mjs`, in `pnpm lint:repo` and the CI Quality job                |
 | The game's images and sounds in a build | 1 MB, 1,000,000 bytes | 967 kB in 22 files; 685 kB without the WAV fallbacks | `assetBudget` in `apps/web/vite.config.ts`, in every build: the CI Build job and Vercel's |
 | The music in a build (ADR-0018)         | 3 MB, 3,000,000 bytes | 1,658 kB in 2 files: the Ogg and its AAC copy        | The same plugin: the files whose name starts with `music-`                                |
+
+The service worker downloads the precache once, in the background after the first visit
+(ADR-0022): on 2026-12-09, 26 files and 1,406 kB, the page, every chunk, the atlases and the Ogg
+sounds, without the music or the WAV fallbacks. The build prints it as `precache 26 entries`.
 
 The build prints the second and third lines every time, for example
 `Game assets: 967.0 kB of the 1000.0 kB budget (97%), 22 files`, and fails above either budget.

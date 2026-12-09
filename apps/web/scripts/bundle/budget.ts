@@ -16,6 +16,8 @@ export const BUDGETS: Readonly<Record<string, number>> = {
   replays: 2000,
   // Only at ?debug=1 (#278).
   'debug-overlay': 2000,
+  // Registers the service worker after the page has loaded (ADR-0022), by its file's name.
+  'workbox-window.prod.es5': 3000,
 };
 
 /** A chunk of the build, by its name without the hash, and its size in gzip bytes. */

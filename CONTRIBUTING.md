@@ -39,6 +39,9 @@ same Chromium runs `pnpm test:e2e`: Playwright builds the web app, serves it wit
 and plays it on an emulated Pixel 7, with touch gestures, and on a desktop with a mouse (#153).
 A second build has a backend's address, and the tests tagged `@backend` answer its requests with
 the fake of `e2e/fake-backend.ts`: a run sent, shown on the board and watched again (#329).
+The tests block the service worker, whose answers Playwright's routes cannot see, except those of
+`e2e/service-worker.spec.ts`: it plays offline after one visit and takes a new version from the
+menu, which it makes by changing `dist/sw.js` and puts back (ADR-0022).
 It runs in CI on every pull request as the **E2E** check. The
 **Accessibility** page of that Storybook names the WAI-ARIA pattern of every component and walks
 through each with the keyboard; a new component gets its pattern as the `docs.subtitle` of its

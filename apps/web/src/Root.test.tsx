@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 
 import { reportError } from './errors/report-error';
+import { createUpdates, type Updates } from './offline/updates';
 import { Root } from './Root';
 
 const shell = vi.hoisted(() => ({
@@ -17,7 +18,7 @@ vi.mock('./errors/report-error', () => ({ reportError: vi.fn() }));
 
 // The shell itself, replaced: it throws while `broken` says so, and counts its mounts.
 vi.mock('./App', () => ({
-  App: function FakeApp(): JSX.Element {
+  App: function FakeApp({ updates }: { readonly updates?: Updates }): JSX.Element {
     // A render that throws never commits, so its effect never runs.
     useEffect(() => {
       shell.mounts += 1;
@@ -25,7 +26,7 @@ vi.mock('./App', () => ({
     if (shell.broken) {
       throw new Error('The shell broke');
     }
-    return <h1>Main menu</h1>;
+    return <h1 data-updates={updates === undefined ? 'none' : 'given'}>Main menu</h1>;
   },
 }));
 
@@ -76,5 +77,22 @@ describe('Root', () => {
     render(<Root />, options);
 
     expect(screen.getByRole('button', { name: 'Начать заново' })).toHaveFocus();
+  });
+
+  it('passes the updates of the service worker to the shell (#335)', () => {
+    const updates = createUpdates(() => () => Promise.resolve());
+    const { rerender } = render(<Root updates={updates} />, options);
+
+    expect(screen.getByRole('heading', { name: 'Main menu' })).toHaveAttribute(
+      'data-updates',
+      'given',
+    );
+
+    rerender(<Root />);
+
+    expect(screen.getByRole('heading', { name: 'Main menu' })).toHaveAttribute(
+      'data-updates',
+      'none',
+    );
   });
 });

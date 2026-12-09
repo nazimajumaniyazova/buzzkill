@@ -419,6 +419,26 @@ The loader creates the page's audio context in the main chunk, before any gestur
 sounds can be decoded on it. Start resumes it inside the click, which every browser accepts as the
 gesture that starts audio, even when the game has not finished loading yet.
 
+### Offline and updates
+
+A production build has a service worker (ADR-0022, #335), which `vite-plugin-pwa` writes with
+Workbox from `apps/web/scripts/offline.ts`. At the first visit it precaches the page, every chunk,
+the atlases and the Ogg sounds; from the next visit on, the page and the game load from it, with
+or without a network. Two kinds of file are cached when first asked for instead: a WAV fallback,
+which only a browser without Ogg loads, and the music. The `<audio>` element asks for the music in
+byte ranges, whose `206` answers the worker does not keep, so at the first play of a track
+`src/offline/keep-offline.ts` asks for the whole file once, and from then on the worker answers
+the element's ranges from it. The backend is never cached: offline, its requests fail as they
+did, the boards say so and the runs wait in their queue (#220).
+
+A new deploy reaches a player as a new worker, which installs in the background and then waits:
+no `skipWaiting`, no `clientsClaim`. `main.tsx` registers the worker through
+`virtual:pwa-register` and hands `src/offline/updates.ts` to the shell, whose menu says that a new
+version is ready and offers **Update now**. The run screen never shows it, so a run always ends on
+the version it started with. Update now lets the new worker take over, which reloads the page;
+until then, the old worker keeps the old chunks, so an old page no longer meets a missing one.
+The development server has no worker.
+
 ## What exists today
 
 Stages 1 to 3 are done: the repository, the import of the 2023 game, and its rebuild as an engine

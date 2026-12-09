@@ -116,6 +116,8 @@ diagrams and the runtime data flow.
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
   `vite preview`, in Chromium on an emulated Pixel 7 and a desktop; the tests tagged `@backend`
   run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
+  Service workers are blocked, since Playwright's routes cannot see what one answers, except in
+  `e2e/service-worker.spec.ts`, which plays offline and takes an update (ADR-0022).
 - `pnpm assets` regenerates the game's atlases, the WAV fallbacks and the asset manifest after a
   change to `packages/art`, a sound or a pipeline setting (ADR-0016); a test fails until then.
 - `pnpm db:start` starts the local Supabase database from `supabase/migrations` (Docker),

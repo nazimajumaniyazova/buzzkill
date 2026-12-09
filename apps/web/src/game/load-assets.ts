@@ -2,6 +2,7 @@ import { type AssetFailure, createAudioMixer, loadAssets } from '@buzzkill/engin
 import { createBrowserAssetDecoders } from '@buzzkill/engine/browser';
 import type { GameSound } from '@buzzkill/game';
 
+import { keepForOffline } from '../offline/keep-offline';
 import type { GameAssets } from '../state/machine';
 import { GAME_ASSETS } from './assets';
 import { createMusicPlayer, documentVisibility } from './music';
@@ -17,7 +18,8 @@ export type GameAssetsResult =
  * Loads every file of the game in parallel and builds what a run draws and plays: the sprite
  * atlases, the mixer and the music. The sounds are decoded on the page's audio context, which may
  * still be suspended; without one the mixer is silent and the optional sounds are skipped. The
- * music is not among the files: it streams once a run plays (#161).
+ * music is not among the files: it streams once a run plays (#161), and the service worker keeps
+ * the track this browser plays for the next visit offline (ADR-0022).
  */
 export async function loadGameAssets(
   audioContext: AudioContext | null,
@@ -46,6 +48,14 @@ export async function loadGameAssets(
     sources: MUSIC_TRACK,
     createElement: () => new Audio(),
     visibility: documentVisibility(document),
+    onSource: (url) => {
+      keepForOffline(url, {
+        // No `serviceWorker` outside a secure context, and no controller until the worker that
+        // the first visit installed takes the page over, at its next load.
+        controlled: 'serviceWorker' in navigator && navigator.serviceWorker.controller !== null,
+        fetch: (request) => window.fetch(request),
+      });
+    },
   });
   return { ok: true, assets: { sprites: createGameSprites(assets), audio, music } };
 }

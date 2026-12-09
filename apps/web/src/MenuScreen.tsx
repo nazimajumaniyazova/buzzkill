@@ -20,11 +20,18 @@ interface MenuScreenProps {
   /** Opens the list of achievements (#163). */
   readonly onAchievements: () => void;
   readonly onHelp: () => void;
+  /**
+   * Lets the new version of the game take over, which reloads the page (ADR-0022); given only
+   * while one waits.
+   */
+  readonly onUpdate?: (() => void) | undefined;
 }
 
 /**
  * The main menu, the `main` panel of the `menu` state: the title and the ways out, the daily
- * challenge with this device's best score of the day as its description.
+ * challenge with this device's best score of the day as its description, and under them the
+ * update that waits, if one does. A notice rather than a toast: a control must not vanish on a
+ * timer, and the player may want to finish reading the menu first.
  */
 export function MenuScreen({
   onPlay,
@@ -35,6 +42,7 @@ export function MenuScreen({
   onSettings,
   onAchievements,
   onHelp,
+  onUpdate,
 }: MenuScreenProps): JSX.Element {
   const titleId = useId();
   const dailyId = useId();
@@ -80,6 +88,14 @@ export function MenuScreen({
             </Button>
           </Stack>
         </nav>
+        {onUpdate === undefined ? null : (
+          <Stack gap="sm" align="center">
+            <p role="status">{t.menu.updateReady}</p>
+            <Button variant="secondary" onClick={onUpdate}>
+              {t.menu.update}
+            </Button>
+          </Stack>
+        )}
       </Stack>
     </section>
   );
