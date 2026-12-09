@@ -121,7 +121,9 @@ The owner chose the recommendation on 2026-12-09 and agreed to the three depende
 
 - **Errors: Sentry**, on the free Developer plan in the EU region.
   - `reportError` loads the SDK with a dynamic import on its first report and sends through it.
-  - The SDK sends no personal data, and the project does not store IP addresses.
+  - The SDK sends no personal data, and the project does not store IP addresses. SDK 11 replaced
+    `sendDefaultPii` with `dataCollection`, whose default asks Sentry to infer the IP address;
+    the client sets `userInfo: false` (#343).
   - Only production builds with a DSN send anything.
 - **Source maps** are uploaded by the Vite plugin during the production build on Vercel and deleted
   from the output, so they are never served.
