@@ -30,6 +30,10 @@ pnpm db:types       # regenerate apps/web/src/backend/database.gen.ts from it
 pnpm format:check   # Prettier
 ```
 
+Which kind of test a change needs, and where it goes, is in [docs/testing.md](docs/testing.md):
+the layers from unit tests to Lighthouse, what each package uses, and what runs each in CI.
+A property-based test that fails prints its seed; `FC_SEED=<seed> pnpm test` plays it again.
+
 `pnpm lint` runs ESLint, Stylelint, Sherif, Knip, dependency-cruiser and CSpell; `pnpm lint:fix`
 applies the autofixes. `pnpm test` runs every Vitest project; `pnpm test:coverage` enforces the
 coverage thresholds of the root `vitest.config.ts`: 80% for `engine`, `game` and `server`, and
