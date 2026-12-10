@@ -78,6 +78,27 @@ describe('connectGame', () => {
     expect(send.mock.calls).toEqual([[{ type: 'gamePaused' }], [{ type: 'gameResumed' }]]);
   });
 
+  it('reports a pause the game took before the bridge connected (#351)', () => {
+    // The game starts, and reads the keys, before the effect that connects the bridge runs.
+    const { game, publish } = createFakeGame();
+    publish({ paused: true });
+    const send = vi.fn();
+
+    connectGame(game, send);
+    publish({ paused: false });
+
+    expect(send.mock.calls).toEqual([[{ type: 'gamePaused' }], [{ type: 'gameResumed' }]]);
+  });
+
+  it('reports nothing when it connects to a game that is not paused', () => {
+    const { game } = createFakeGame();
+    const send = vi.fn();
+
+    connectGame(game, send);
+
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('reports a cleared level once, with the time of day of the next one, not as the end', () => {
     const { game, publish } = createFakeGame();
     const send = vi.fn();

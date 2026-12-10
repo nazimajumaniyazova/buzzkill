@@ -64,8 +64,11 @@ test.describe('the keyboard alone', { tag: '@mouse' }, () => {
     await tabTo(page, page.getByRole('button', { name: 'Start' }));
     await page.keyboard.press('Enter');
 
-    // The run takes focus on its own region, where the keys play it.
+    // The run takes focus on its own region, where the keys play it, as soon as the region is in
+    // the page. The game reads the keys from the effect that starts it, which then shows its status,
+    // so a player's first key goes to a game on screen (#351).
     await expect(page.getByRole('main', { name: 'Game' })).toBeFocused();
+    await expect(page.getByRole('region', { name: 'Game status' })).toBeVisible();
     await page.keyboard.press('Escape');
     const paused = page.getByRole('dialog', { name: 'Paused' });
     await expect(paused).toBeVisible();

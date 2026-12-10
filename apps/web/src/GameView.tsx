@@ -339,9 +339,20 @@ export function GameView({
   // The bridge: what the game reports becomes events of the machine.
   useEffect(() => (game === null ? undefined : connectGame(game, onEvent)), [game, onEvent]);
 
-  // The machine's command. The game's own pause arrives here as `paused` too, and is a no-op.
+  // The machine's command. The game's own pause arrives here as `paused` too, and is a no-op. A new
+  // game starts unpaused, so only a change from that is a command: a game that paused itself before
+  // the bridge connected stays paused until the machine, told by the bridge, says otherwise (#351).
+  const commanded = useRef<{ readonly game: Game | null; readonly paused: boolean }>({
+    game: null,
+    paused: false,
+  });
   useEffect(() => {
     if (game === null) {
+      return;
+    }
+    const last = commanded.current.game === game ? commanded.current.paused : false;
+    commanded.current = { game, paused };
+    if (paused === last) {
       return;
     }
     if (paused) {
