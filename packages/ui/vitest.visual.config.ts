@@ -15,6 +15,20 @@ function pictureName(data: { testName: string; arg: string; platform: string; ex
 }
 
 /**
+ * The stories of a file render one after the other in one page, and Chromium re-rasters only the
+ * changed part of a tile it already has. The colored fringe of subpixel text reaches a pixel past
+ * a glyph, outside what a change repaints, so a fringe of one story could stay in the picture of a
+ * later one: the 'T' of Typography's heading in the picture of Motion (#352). Whole tiles are
+ * drawn again instead.
+ */
+const launchOptions = { args: ['--disable-partial-raster'] };
+
+/** The browser of one theme: reduced motion, and whole tiles drawn again. */
+function themeProvider(colorScheme: 'light' | 'dark') {
+  return playwright({ launchOptions, contextOptions: { colorScheme, reducedMotion: 'reduce' } });
+}
+
+/**
  * Visual regression of the stories (ADR-0020, #331): every story runs as in
  * `vitest.storybook.config.ts`, then `.storybook/visual.ts` compares the viewport with the
  * story's reference picture, once in the day theme and once in the night one.
@@ -44,20 +58,8 @@ export default defineConfig({
       // Reduced motion: the motion tokens shorten every transition to nothing, so a picture never
       // catches a control halfway.
       instances: [
-        {
-          browser: 'chromium',
-          name: 'day',
-          provider: playwright({
-            contextOptions: { colorScheme: 'light', reducedMotion: 'reduce' },
-          }),
-        },
-        {
-          browser: 'chromium',
-          name: 'night',
-          provider: playwright({
-            contextOptions: { colorScheme: 'dark', reducedMotion: 'reduce' },
-          }),
-        },
+        { browser: 'chromium', name: 'day', provider: themeProvider('light') },
+        { browser: 'chromium', name: 'night', provider: themeProvider('dark') },
       ],
       expect: {
         toMatchScreenshot: {

@@ -100,9 +100,11 @@ Filled in #328:
   security policy refuses, and the error in the console cost the score. Lighthouse now sends
   `x-vercel-skip-toolbar`, and the threshold is 0.95.
 
-- **The Visual job failed on main** since its first run: the night picture of the radio group's
-  `Night` story differed from what CI draws in 2 pixels of the legend's antialiasing, the same 2
-  in every run. The reference is now the picture the Visual job draws on main.
+- **The Visual job failed on main** in most runs since its first, each time on a few night
+  pictures by 2 to 4 pixels. A new reference for the radio group's `Night` story did not help
+  (#352). The pixels were the colored fringe of an earlier story's first letter, which stayed
+  behind: the stories of a file share one page, and Chromium re-rasters only the part of a tile
+  that changed. The visual browsers now raster whole tiles again (`--disable-partial-raster`).
 
 Filed:
 
