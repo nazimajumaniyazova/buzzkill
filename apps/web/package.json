@@ -24,6 +24,7 @@
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "web-vitals": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
