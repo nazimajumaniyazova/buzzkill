@@ -15,6 +15,9 @@ export interface ProjectOverrides {
   define?: Record<string, string>;
 }
 
+/** Seeds the property-based tests: fixed in CI, random elsewhere, FC_SEED to replay a failure. */
+const FAST_CHECK_SETUP = '@buzzkill/config/vitest/setup-fast-check';
+
 /**
  * Vitest project for headless packages (engine, game): Node environment, no DOM.
  * Coverage thresholds live in the root config because Vitest collects coverage globally.
@@ -30,7 +33,7 @@ export function nodeProject(name: string, overrides: ProjectOverrides = {}): Pro
       environment: 'node',
       include: overrides.include ?? ['src/**/*.test.ts'],
       exclude: [...configDefaults.exclude, ...(overrides.exclude ?? [])],
-      setupFiles: overrides.setupFiles ?? [],
+      setupFiles: [FAST_CHECK_SETUP, ...(overrides.setupFiles ?? [])],
     },
   });
 }
@@ -47,7 +50,11 @@ export function jsdomProject(name: string, overrides: ProjectOverrides = {}): Pr
       environment: 'jsdom',
       include: overrides.include ?? ['src/**/*.test.{ts,tsx}'],
       exclude: [...configDefaults.exclude, ...(overrides.exclude ?? [])],
-      setupFiles: ['@buzzkill/config/vitest/setup-jsdom', ...(overrides.setupFiles ?? [])],
+      setupFiles: [
+        FAST_CHECK_SETUP,
+        '@buzzkill/config/vitest/setup-jsdom',
+        ...(overrides.setupFiles ?? []),
+      ],
       // Testing Library registers its automatic DOM cleanup only when `afterEach` is a global;
       // without it, renders pile up across the tests of a file. Tests still import from vitest.
       globals: true,

@@ -145,6 +145,8 @@ diagrams and the runtime data flow.
 - `ASSETS.md` — source, author and license of every file the game ships; a test fails when a file
   of the generated asset manifest has no row
 - `docs/performance.md` — the budgets, why they are what they are and what checks them
+- `docs/testing.md` — the test pyramid: which layer tests what, per package, and where a new test
+  goes; property-based tests run on a fixed seed in CI, and `FC_SEED` replays a failure
 - `docs/learning-log.md` — the owner's learning log and STAR stories (filled in by the owner)
 - `.github/` — issue forms, pull request template, CODEOWNERS, workflows
 - `.husky/` — git hooks (`pre-commit` runs lint-staged, `commit-msg` runs commitlint)

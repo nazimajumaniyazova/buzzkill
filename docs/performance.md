@@ -395,14 +395,19 @@ The Lighthouse workflow checks the loading budgets on the Vercel preview of ever
   its mobile preset (a mid-range phone, 4x CPU, slow 4G, simulated), and judges the median run.
 - **The thresholds,** in `apps/web/lighthouserc.json`, each an error:
 
-  | Audit                   | Threshold    | Budget it checks                        |
-  | ----------------------- | ------------ | --------------------------------------- |
-  | LCP                     | 2,000 ms     | Largest Contentful Paint under 2 s      |
-  | CLS                     | 0.1          | Cumulative Layout Shift under 0.1       |
-  | Total Blocking Time     | 200 ms       | INP under 200 ms, as the lab sees it    |
-  | The performance score   | at least 0.9 | the page as a whole                     |
-  | The accessibility score | 1            | every audit of axe in Lighthouse passes |
+  | Audit                    | Threshold     | Budget it checks                        |
+  | ------------------------ | ------------- | --------------------------------------- |
+  | LCP                      | 2,000 ms      | Largest Contentful Paint under 2 s      |
+  | CLS                      | 0.1           | Cumulative Layout Shift under 0.1       |
+  | Total Blocking Time      | 200 ms        | INP under 200 ms, as the lab sees it    |
+  | The performance score    | at least 0.9  | the page as a whole                     |
+  | The accessibility score  | 1             | every audit of axe in Lighthouse passes |
+  | The best practices score | at least 0.95 | no error in the console, a valid policy |
 
+- **Vercel's toolbar** is left out: Lighthouse sends `x-vercel-skip-toolbar`, the header that
+  Vercel names for automated tests. A preview otherwise loads its feedback script from
+  `vercel.live`, which the page's content security policy refuses, and the error in the console
+  cost the best practices score 0.07, down to 0.93 (#328). Production has no toolbar.
 - **The reports** stay with the run as its artifact, `lighthouse-results`, reached from the
   pull request's checks, rather than on Lighthouse's public storage.
 
