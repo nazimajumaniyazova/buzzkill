@@ -44,6 +44,9 @@ same Chromium runs `pnpm test:e2e`: Playwright builds the web app, serves it wit
 and plays it on an emulated Pixel 7, with touch gestures, and on a desktop with a mouse (#153).
 A second build has a backend's address, and the tests tagged `@backend` answer its requests with
 the fake of `e2e/fake-backend.ts`: a run sent, shown on the board and watched again (#329).
+The tests block the service worker, whose answers Playwright's routes cannot see, except those of
+`e2e/service-worker.spec.ts`: it plays offline after one visit and takes a new version from the
+menu, which it makes by changing `dist/sw.js` and puts back (ADR-0022).
 It runs in CI on every pull request as the **E2E** check. The
 **Accessibility** page of that Storybook names the WAI-ARIA pattern of every component and walks
 through each with the keyboard; a new component gets its pattern as the `docs.subtitle` of its
@@ -190,7 +193,8 @@ secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. It can also be run b
 ### Setting up the hosted services
 
 The owner does this once, in the order below; everything is on free plans. Until it is done,
-production plays without a backend and counts nothing, as previews and development do.
+production plays without a backend, counts nothing and sends no error, as previews and development
+do.
 
 **1. The Supabase project** (#214).
 
@@ -262,6 +266,32 @@ Then check production:
 The game sends its events to `https://gateway.umami.is/api/send`, the host Umami's documentation
 names for Umami Cloud. It names no other host for the EU region, whose choice applies to where the
 data is stored.
+
+**6. Sentry** (ADR-0021), for the errors of production.
+
+1. Sign up at sentry.io on the free Developer plan. When the organization is created, pick the
+   **EU** data storage location; it cannot be moved afterwards.
+2. Create a project for the **Browser JavaScript** platform. Note the organization's and the
+   project's slugs, from the project's URL.
+3. In the project's **Settings → Security & Privacy**, turn on **Prevent Storing of IP
+   Addresses**, and keep the data scrubber on. The game already asks Sentry not to infer the
+   address; this makes sure none is kept.
+4. In the project's **Client Keys (DSN)**, copy the DSN. It is public by design: it only lets a
+   page send events.
+5. Create an organization auth token under **Settings → Auth Tokens**. Its default scope uploads
+   source maps and nothing more. Keep it nowhere but Vercel.
+6. In Vercel, add these for **Production** only, and redeploy:
+   - `VITE_SENTRY_DSN`: the DSN;
+   - `SENTRY_ORG` and `SENTRY_PROJECT`: the slugs;
+   - `SENTRY_AUTH_TOKEN`: the token, marked **Sensitive**. Never with a `VITE_` prefix, which
+     would ship it to every browser; the build refuses one that has it.
+
+Then check production:
+
+- the build's log shows the source maps uploaded, and `/assets/<a chunk>.js.map` is a 404;
+- the built page's `connect-src` names the ingest host of the DSN;
+- an error reaches Sentry: in the browser's console, `setTimeout(() => { throw new Error('Check') })`
+  shows up as an issue with the tag `source: window`, and no IP address under its user.
 
 A free Supabase project pauses after a week of low activity. Until it wakes, the boards say they
 are offline and the runs wait in the queue.

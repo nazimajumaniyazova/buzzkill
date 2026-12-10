@@ -88,6 +88,8 @@ export default defineConfig([
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
       'import-x/no-cycle': 'error',
+      // A Vite plugin's virtual module has no file; TypeScript checks its declared types instead.
+      'import-x/no-unresolved': ['error', { ignore: ['^virtual:'] }],
       'import-x/no-default-export': 'error',
       'import-x/no-extraneous-dependencies': 'error',
       'no-console': ['error', { allow: ['warn', 'error'] }],

@@ -25,6 +25,16 @@ describe('reportError', () => {
     );
   });
 
+  it('sends the error to the error tracker as well (ADR-0021)', () => {
+    const capture = vi.fn();
+    const error = new Error('Boom');
+
+    reportError(error, { source: 'shell' }, { capture });
+
+    expect(capture).toHaveBeenCalledExactlyOnceWith(error, { source: 'shell' });
+    expect(consoleError).toHaveBeenCalledOnce();
+  });
+
   it('leaves the component stack out when React gave none', () => {
     reportError('not an Error', { source: 'window' });
 

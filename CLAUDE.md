@@ -66,7 +66,8 @@ diagrams and the runtime data flow.
   `forEach`/`map`/`filter` with closures over large collections; no DOM layout reads during a frame.
 - **Errors.** Expected failures (network, storage, asset loading) are returned as typed results and
   shown to the user; unexpected ones reach an error boundary and leave through `reportError` in
-  `apps/web/src/errors`, the one place to log or send them (#113).
+  `apps/web/src/errors`, the one place to log or send them (#113), which production sends to
+  Sentry (ADR-0021).
 - **Security.** No `innerHTML` or `insertAdjacentHTML` with data (ESLint bans them), JSX only;
   nicknames and anything from the server are untrusted; secrets only in git-ignored env files.
 - **CSS.** Colors, spacing, durations and easing curves only through design tokens (`var(--…)`);
@@ -119,6 +120,9 @@ diagrams and the runtime data flow.
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
   `vite preview`, in Chromium on an emulated Pixel 7 and a desktop; the tests tagged `@backend`
   run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
+  Service workers are blocked, since Playwright's routes cannot see what one answers, except in
+  `e2e/service-worker.spec.ts`, which plays offline, takes an update and checks that the game can be
+  installed (ADR-0022).
 - `pnpm assets` regenerates the game's atlases, the WAV fallbacks, the asset manifest and the
   site's icons in `apps/web/public` (#334) after a change to `packages/art`, a sound or a pipeline
   setting (ADR-0016); a test fails until then.

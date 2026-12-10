@@ -19,10 +19,13 @@
     "@buzzkill/engine": "workspace:*",
     "@buzzkill/game": "workspace:*",
     "@buzzkill/ui": "workspace:*",
+    "@sentry/browser": "catalog:",
     "@supabase/supabase-js": "catalog:",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "web-vitals": "catalog:",
+    "workbox-window": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -31,6 +34,7 @@
     "@fast-check/vitest": "catalog:",
     "@playwright/test": "catalog:",
     "@resvg/resvg-js": "catalog:",
+    "@sentry/vite-plugin": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@types/node": "catalog:",
@@ -44,6 +48,7 @@
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-pwa": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "catalog:"
   }

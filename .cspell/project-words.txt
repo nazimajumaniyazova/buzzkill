@@ -58,6 +58,7 @@ PostgREST
 PractRand
 precache
 precached
+precaches
 precaching
 rasterizer
 rasterizes
@@ -67,6 +68,9 @@ RGBA
 scroller
 securitypolicyviolation
 Sinestesia
+sntry
+sntrys
+sntryu
 splitmix
 statechart
 subcomponents
@@ -87,6 +91,7 @@ unmatch
 unrs
 unstub
 valuetext
+vanillajs
 Vercel
 visibilitychange
 vite

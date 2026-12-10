@@ -42,6 +42,17 @@ catalog:
   # The server state of the web (#220): the boards and the personal record, with their cache and
   # retries; loaded with the boards, never with the menu
   '@tanstack/react-query': ^5.108.2
+  # Errors from production (ADR-0021): the SDK, loaded with the first error report, and the build
+  # plugin that uploads the source maps from Vercel's production build and deletes them
+  '@sentry/browser': ^11.24.0
+  '@sentry/vite-plugin': ^11.24.0
+  # Offline play and updates between runs (ADR-0022): the plugin writes the service worker with
+  # Workbox at build time; workbox-window registers it in the page
+  vite-plugin-pwa: ^2.0.0
+  workbox-window: ^7.4.1
+  # Web vitals from production (ADR-0021): LCP, INP and CLS, sent to Umami; loaded only on a page
+  # that counts
+  web-vitals: ^6.2.3
   # Storybook (#76): stories, docs, the a11y addon and interaction tests through the Vitest
   # addon, which runs stories in Playwright's Chromium (vitest browser mode)
   storybook: ^10.6.6

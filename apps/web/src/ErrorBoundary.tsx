@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
-import { type ErrorArea, reportError } from './errors/report-error';
+import type { ErrorArea } from './errors/error-report';
+import { reportError } from './errors/report-error';
 
 interface ErrorBoundaryProps {
   /** The part of the page this boundary guards, named in the report. */
