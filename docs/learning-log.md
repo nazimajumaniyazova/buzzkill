@@ -579,3 +579,96 @@ answers are the owner's; the STAR drafts below are facts gathered from the pull 
   from Supabase, Lighthouse still passes on every preview and axe in CI. A script written into
   the page would not run, and the page can reach only its own origin, the project and the
   analytics.
+
+## Stage 11 — Testing, PWA, observability
+
+_The stage ran from 2026-12-09 to 2026-12-10: 14 pull requests (#336 to #353), with #354 waiting
+for review and release 0.48.0 still waiting in its pull request. Three ADRs were accepted: visual
+regression with Vitest screenshots (ADR-0020), errors to Sentry and vitals to Umami (ADR-0021),
+and offline play with vite-plugin-pwa (ADR-0022). The Vitest tests of the repository grew from
+1937 to 2023, the design system gained 118 reference pictures, and the 31 end-to-end tests now
+run in Chromium and in WebKit. #333 stays open until a week of production vitals is in Umami, and
+#309, the pass with NVDA from stage 10, still waits for the owner. The three answers are the
+owner's; the STAR drafts below are facts gathered from the pull requests and issues._
+
+### What did I learn?
+
+### What was hard?
+
+### What would I do differently?
+
+### STAR stories
+
+#### Offline play that keeps the music (#335, ADR-0022)
+
+- **Situation:** The game could be installed (#334), but it needed the network for every visit,
+  and a new deployment reached a player only on a reload, perhaps in the middle of a run.
+- **Task:** Play offline after one visit, and offer a new version between runs, never during one.
+- **Action:** vite-plugin-pwa writes a Workbox service worker at build time. It precaches the
+  page, the chunks, the atlases, the Ogg sounds and the icons, and leaves out Sentry's chunk,
+  which could send nothing offline. A new version waits until the player asks, from a status line
+  in the menu. Three problems came up on the way:
+  - the `<audio>` element asks for the music in byte ranges, and a worker does not keep a partial
+    `206`, so the game fetches the whole track once on its first play, and Workbox's range plugin
+    answers the ranges from the cache;
+  - the plugin writes a rule's `urlPattern` into the worker as text, so a function lost the
+    constant it closed over and threw in the worker; the rule is a regular expression now, tested
+    against whole addresses;
+  - Chromium's list of installability errors came back empty even for a page without a manifest,
+    which a deliberately broken build showed; the install test checks the parsed manifest through
+    the DevTools Protocol instead.
+- **Result:** An end-to-end spec plays a run offline with the music it kept, makes a new version
+  by changing the built worker, sees the notice in the menu but not in a run, and takes it. The
+  precache is 33 files and 1,474 kB.
+
+#### A pause lost in the first frames of a run (#351)
+
+- **Situation:** Once the end-to-end tests ran in WebKit too (#346), two engines played at once,
+  and the keyboard test failed in most local runs: Escape at the start of a run opened no pause
+  dialog. It had failed once before under load (#347), and passed alone.
+- **Task:** Find whether the test or the game was wrong, and fix the right one.
+- **Action:** A log of the page's events showed Escape reaching the window, with focus on the
+  game and no `blur`. Between the run's region taking focus and the shell knowing about a pause,
+  there were three gaps. Before the game's keyboard existed, the press was simply early, and the
+  test now waits for the run's status, as a player would. After the game started and before the
+  bridge to the state machine connected, the game paused, but the bridge took the paused state as
+  its start and reported nothing. Then the effect that passes on the machine's command resumed the
+  game on mount, because the machine still said "playing". Both fixes came test-first, and a test
+  of the view fails with either one alone.
+- **Result:** With both engines at once, the test failed 4 times in 16 before the fix, once with
+  the fix alone, and passed 32 times in 32 with the fix and the wait. Before, a player's early
+  pause key was lost without a trace.
+
+#### Pixels left behind by an earlier story (#352)
+
+- **Situation:** The Visual job failed in most runs, on `main` too, each time on a night picture
+  or two by 2 to 4 pixels. Which pictures failed changed from run to run, so a new reference for
+  one of them did not help.
+- **Task:** Make the pictures stable without hiding real changes.
+- **Action:** The differing pixels were a 1-pixel line at the same spot in every failure. Their
+  colors matched, exactly, the references of earlier stories in the same file: the blue fringe
+  that subpixel antialiasing draws left of the first letter, the 'T' of Typography and the legend
+  of Vertical. The stories of a file share one page, and Chromium re-rasters only the changed part
+  of a tile, so a fringe outside what the next story repaints could stay. The visual browsers now
+  raster whole tiles again. A tolerance of a few pixels would have hidden the symptom, and it is
+  a decision ADR-0020 did not make; turning subpixel text off would have changed all 118
+  references.
+- **Result:** The Visual job passed 5 runs in a row on the same commit, where it had failed about
+  6 times in 8, and no reference changed.
+
+#### The test pyramid and the gaps it found (#328)
+
+- **Situation:** The repository had tests at every layer, from unit to Lighthouse, but nothing
+  said which layer a new test belongs to, and nobody knew where the layers left gaps.
+- **Task:** Write down the pyramid with its numbers, and fill the gaps that writing it shows.
+- **Action:** `docs/testing.md` gives each layer its tool, purpose, files, count and CI job, and
+  says why each package has the layers it has. Writing it found three gaps:
+  - fast-check drew a new seed every run, so a CI failure could not be played again; CI now uses
+    a fixed seed, and `FC_SEED` replays any other;
+  - Lighthouse had no best practices threshold; the preview scored 0.93 because the page's policy
+    refused Vercel's toolbar, so Lighthouse now asks Vercel to leave the toolbar out, scores 1.0,
+    and must keep 0.95;
+  - the end-to-end tests ran only in Chromium, which became #346, and the paint test failed on
+    Windows, which became #347.
+- **Result:** One page answers where a new test goes. The seed and the threshold are checked on
+  every pull request, and both filed gaps were closed in the same stage.
