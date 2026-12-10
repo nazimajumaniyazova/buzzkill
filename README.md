@@ -1,85 +1,172 @@
 # Buzzkill
 
-[![CI](https://github.com/nazimajumaniyazova/buzzkill/actions/workflows/ci.yml/badge.svg)](https://github.com/nazimajumaniyazova/buzzkill/actions/workflows/ci.yml)
-[![CodSpeed](https://img.shields.io/endpoint?url=https://app.codspeed.io/badge.json)](https://app.codspeed.io/nazimajumaniyazova/buzzkill)
+<!-- The owner records a gameplay GIF to stand here; until then, a still of a run at night. -->
 
-A side-scrolling Canvas shooter in TypeScript. Defend the city from an alien insect swarm, day and night.
+![A run at night: the jetpack hero fires at a swarm of insects over the city, an insect explodes, and a power-up floats by](docs/images/gameplay-night.webp)
 
-[![Play Buzzkill](https://img.shields.io/badge/%E2%96%B6%20Play-Buzzkill-2ea44f?style=for-the-badge)](https://buzzkill-nazimajumaniyazovas-projects.vercel.app)
+A side-scrolling Canvas shooter in TypeScript. Defend the city from an alien insect swarm, day and
+night.
+
+[![Play Buzzkill](https://img.shields.io/badge/%E2%96%B6%20Play-Buzzkill-2ea44f?style=for-the-badge)](https://buzzkill-five.vercel.app)
 [![Storybook](https://img.shields.io/badge/Storybook-design%20system-ff4785?style=for-the-badge&logo=storybook&logoColor=white)](https://buzzkill-storybook.vercel.app)
 
-Arrow keys or W and S to move, Space or J to shoot, Escape or P to pause; a gamepad works too.
-Production is deployed from `main` on Vercel; every pull request gets its own preview deployment.
-The Storybook of the design system is deployed the same way, from `packages/ui`.
+[![CI](https://github.com/nazimajumaniyazova/buzzkill/actions/workflows/ci.yml/badge.svg)](https://github.com/nazimajumaniyazova/buzzkill/actions/workflows/ci.yml)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://app.codspeed.io/badge.json)](https://app.codspeed.io/nazimajumaniyazova/buzzkill)
+[![Release](https://img.shields.io/github/v/release/nazimajumaniyazova/buzzkill)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Started as a team project at RS School: https://github.com/nazimajumaniyazova/shooting-game.
-The game engine was written by me; since then the project has been rebuilt and extended solo.
+It started in 2023 as a team project at RS School
+([shooting-game](https://github.com/nazimajumaniyazova/shooting-game)), where I wrote the game
+engine. Since then I have rebuilt it solo, one reviewed pull request at a time, into a tested
+monorepo with a deterministic simulation, a design system and a backend that checks every record.
 
-**Status:** the 2023 game is rebuilt on a new engine; the first release, v0.1, is next.
+## Features
 
-## How it is built
+- **Six levels** over the city, with the Wasp Queen at the end of the third and the sixth, and
+  day or night that can change between levels.
+- **Four heroes,** two of them unlocked by achievements; nine achievements in all.
+- **Power-ups** dropped by insects: rounds, a life, a shield and rapid fire.
+- **Three difficulties,** and slower game speeds for players who need more time to react.
+- **A daily challenge:** the same run for everyone that day.
+- **Leaderboards you cannot fake.** The server plays every submitted run again from its inputs
+  before it accepts the score. Every run on a board can be watched as a replay, from its own link.
+- **Accessible:** the whole game with the keyboard alone, announcements for screen readers,
+  reduced motion, forced colors, and cues that never rely on color alone.
+- **Keyboard, touch and gamepad,** with keys you can rebind, in English and Russian.
+- **Installable,** and playable offline after the first visit.
 
-- **A headless, deterministic simulation.** `@buzzkill/game` runs at a fixed 60 ticks per second
-  with a seeded RNG and no DOM, so the same seed and inputs give the same result bit for bit, in
-  the browser and in Node ([ADR-0009](docs/adr/0009-determinism-and-replays.md)). Replays store
-  only input changes, and golden replays pin the rules in the tests.
-- **ECS-lite.** Entities are ids, components are typed arrays, systems run in a fixed order and
-  enemies are data, not classes ([ADR-0003](docs/adr/0003-entity-model.md)).
-- **A small engine of its own.** `@buzzkill/engine`: fixed-step loop, action-based input for
-  keyboard, touch and gamepad, asset loader, a Canvas 2D renderer behind an interface
-  ([ADR-0004](docs/adr/0004-rendering.md)), a Web Audio mixer, collisions and pools.
-- **A React shell.** `apps/web` loads assets, wires the engine to the game and shows the HUD
-  through `useSyncExternalStore`, so a 60 Hz game never re-renders React 60 times a second
-  ([ADR-0002](docs/adr/0002-ui-shell.md)).
-- **Guard rails.** Strict TypeScript, dependency rules enforced in CI, 99 % test coverage with
-  property-based tests, and benchmarks compared with `main` on every pull request
-  ([ADR-0012](docs/adr/0012-benchmarks-in-ci.md)).
+## Controls
 
-## What the game counts
+| Action | Keyboard           | Gamepad              | Touch screen                        |
+| ------ | ------------------ | -------------------- | ----------------------------------- |
+| Move   | Arrow keys, W or S | D-pad or left stick  | the stick at the bottom left        |
+| Fire   | Space or J         | A, the bottom button | hold the button at the bottom right |
+| Pause  | Escape or P        | Start                | tap the button at the top right     |
 
-To balance the game, production builds count six events with Umami Cloud
-([ADR-0019](docs/adr/0019-analytics.md)):
+The keys can be changed in the settings, and the help screen in the game shows them all.
 
-- a run started, with its difficulty, its hero and whether it plays at a slower speed;
-- each level reached after the first;
-- a death, with its level and what struck the hero;
-- the queen defeated;
-- a daily challenge played;
-- a replay watched.
+## Stack
 
-Nothing else is sent: no cookie, no identifier, nothing about the player, the device or the page
-they came from. Each event is one request from the game's own code, and the page loads no script
-from another site. Nothing is counted under Do Not Track or Global Privacy Control, or in
-development and preview builds.
+- **Language and build:** TypeScript (strict), pnpm workspaces and Turborepo, Vite.
+- **Game:** an engine of its own on Canvas 2D and Web Audio, no game framework.
+- **Interface:** React with a design system of its own, documented in Storybook.
+- **Backend:** Supabase: Postgres with Row Level Security, and an Edge Function that verifies runs.
+- **Quality:** Vitest with fast-check, Testing Library and axe, Playwright in Chromium and WebKit,
+  visual regression of every story, pgTAP, CodSpeed benchmarks and Lighthouse CI.
+- **In production:** Vercel with a preview per pull request, a Workbox service worker, Sentry for
+  errors and Umami for cookie-less counts.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph browser[Browser]
+    direction TB
+    web["apps/web<br/>React shell: screens, HUD, settings, service worker"]
+    ui["packages/ui<br/>design system: tokens, themes, components"]
+    game["packages/game<br/>deterministic simulation: rules, levels as data"]
+    engine["packages/engine<br/>loop, input, assets, audio, collisions, pools"]
+    art["packages/art<br/>the art as code, drawn into atlases at build time"]
+  end
+
+  subgraph supabase[Supabase]
+    direction TB
+    edge["Edge Function submit-run<br/>packages/server plays the replay again"]
+    db[(Postgres<br/>profiles, runs, achievements)]
+  end
+
+  web --> ui
+  web --> game
+  web --> engine
+  game --> engine
+  web -. "pnpm assets" .-> art
+  web -- "replay and claimed score" --> edge
+  edge --> db
+  web -- "boards, profile" --> db
+  edge -. "the same package, the same commit" .-> game
+```
+
+- `game` is headless: no DOM, a fixed 60 ticks a second and a seeded RNG, so the same inputs give
+  the same run bit for bit in a browser and in Node
+  ([ADR-0009](docs/adr/0009-determinism-and-replays.md)).
+- A replay is only the changes of the inputs. The server plays it again with the same `game`
+  package before a score enters a board ([ADR-0007](docs/adr/0007-backend.md)).
+- `engine` knows nothing of the game, and `game` knows nothing of React; dependency-cruiser
+  enforces the direction in CI ([ADR-0001](docs/adr/0001-monorepo-tooling.md)).
+- React draws the menus and the HUD, never the frames: the HUD reads the game through
+  `useSyncExternalStore` ([ADR-0002](docs/adr/0002-ui-shell.md)).
+- Every significant decision is one of [22 ADRs](docs/adr/README.md), with the options rejected.
+
+[docs/architecture.md](docs/architecture.md) has the C4 diagrams and the runtime data flow.
 
 ## Performance
 
-The game holds budgets of speed on a mid-range phone, stood in for by Chromium with its CPU slowed
-four times, and measures them the same way every time on a pinned scene (`pnpm --filter
-@buzzkill/web measure`):
+Stage 9 set budgets of speed for a mid-range phone, stood in for by Chromium with its CPU slowed
+four times, and measured them on a pinned scene before and after its work
+(`pnpm --filter @buzzkill/web measure`):
 
-| Budget                                 | Limit  | Today                     |
-| -------------------------------------- | ------ | ------------------------- |
-| Frames a second on the throttled phone | 60     | 60                        |
-| Update plus render, 95th percentile    | 8 ms   | 0.4 ms; 3.2 ms throttled  |
-| JavaScript and CSS before Play, gzip   | 150 kB | 116.8 kB, checked in CI   |
-| Largest Contentful Paint, slow 4G      | 2 s    | 1.46 s; Lighthouse 1.84 s |
-| Cumulative Layout Shift                | 0.1    | 0                         |
+| Measure                                              | Budget | Before        | After  |
+| ---------------------------------------------------- | ------ | ------------- | ------ |
+| Frames a second, throttled phone                     | 60     | 60.0          | 60.0   |
+| Work of a frame, throttled phone, 95th percentile    | 8 ms   | 3.3 ms        | 3.2 ms |
+| Frames a second, throttled phone, canvas without GPU | —      | 12.9          | 32.3   |
+| Work of a frame, desktop without GPU, 95th pct.      | —      | 14.1 ms       | 6.2 ms |
+| Largest Contentful Paint, slow 4G                    | 2 s    | none reported | 1.46 s |
+| Objects made while drawing a frame                   | none   | some          | none   |
 
-Where a browser draws the canvas without the GPU, stage 9 took the throttled phone from 12.9 to
-32.3 frames a second by drawing the city only where it paints and every sprite on whole pixels.
-Two ideas were measured and dropped: grouping the draws by atlas, and moving the game into a Web
-Worker (ADR-0008). The details are in [docs/performance.md](docs/performance.md).
+Where the canvas is drawn without a GPU, drawing the city only where it paints and every sprite on
+whole pixels took the throttled phone from 12.9 to 32.3 frames a second. Two ideas were measured
+and dropped: grouping the draws by atlas, and moving the game into a Web Worker
+([ADR-0008](docs/adr/0008-workers-and-offscreen-canvas.md)). Today the start page loads 117.4 kB
+of JavaScript and CSS (gzip) of its 150 kB budget, which CI checks on every pull request.
+[docs/performance.md](docs/performance.md) has every measurement.
+
+## Tests
+
+- 2,023 Vitest tests: units, property-based tests with fast-check, golden replays that pin the
+  rules, and component tests with axe.
+- 31 Playwright tests of the built app, each in Chromium and in WebKit, on a desktop and a phone:
+  a whole record path against a fake backend, offline play, the keyboard alone and touch.
+- 118 reference pictures of the design system's stories, by day and by night.
+- pgTAP tests of the database's policies, and benchmarks compared with `main` on every pull
+  request.
+
+[docs/testing.md](docs/testing.md) says which layer tests what, and where a new test goes.
+
+## What the game counts
+
+Production builds count six events with Umami Cloud, to balance the game
+([ADR-0019](docs/adr/0019-analytics.md)): a run started, a level reached, a death and its cause,
+the queen defeated, a daily challenge played and a replay watched. No cookie, no identifier and
+nothing about the player or the device is sent, and nothing at all under Do Not Track or Global
+Privacy Control.
+
+## What I learned
+
+<!-- The owner writes this section, from the answers in docs/learning-log.md. -->
+
+My notes from every stage, with what went wrong and what I would do differently, are in the
+[learning log](docs/learning-log.md).
+
+## Run it locally
+
+You need Node.js 24 and pnpm (`corepack enable` gives the pinned version).
+
+```sh
+pnpm install       # dependencies and the git hooks
+pnpm dev           # the game on http://localhost:5173
+pnpm test          # the Vitest tests
+pnpm test:e2e      # the Playwright tests against a production build
+```
+
+The game runs without a backend: the boards and the profile need a local Supabase, which
+`pnpm db:start` starts in Docker. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
 ## Documentation
 
-- [Architecture](docs/architecture.md): C4 diagrams, dependency rules between the packages, runtime
-  data flow, what exists today.
-- [Architecture Decision Records](docs/adr/README.md): the decisions and the alternatives rejected.
-- [ASSETS.md](ASSETS.md): the source, author and license of every file the game ships.
-- [Performance](docs/performance.md): the budgets, how each is measured and checked, and every
-  optimization of stage 9 with its numbers before and after.
-- [Assets](docs/assets.md): every image and sound the game uses, how the files are made and the
-  2023 files they replaced.
-- [Contributing](CONTRIBUTING.md): how to run the project locally and how changes get in.
-- [Security policy](SECURITY.md) and [Changelog](CHANGELOG.md).
+- [Architecture](docs/architecture.md) and the [Architecture Decision Records](docs/adr/README.md)
+- [Performance](docs/performance.md) and [Testing](docs/testing.md)
+- [Threat model](docs/threat-model.md) and the [security policy](SECURITY.md)
+- [Assets](docs/assets.md) and [ASSETS.md](ASSETS.md): every image and sound, its author and
+  license
+- [Contributing](CONTRIBUTING.md) and the [changelog](CHANGELOG.md)
