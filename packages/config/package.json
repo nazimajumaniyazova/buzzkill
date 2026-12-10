@@ -8,6 +8,7 @@
     "./game-version": "./game-version/index.ts",
     "./tsconfig.base.json": "./tsconfig.base.json",
     "./vitest": "./vitest/index.ts",
+    "./vitest/setup-fast-check": "./vitest/setup-fast-check.ts",
     "./vitest/setup-jsdom": "./vitest/setup-jsdom.ts"
   },
   "files": [
@@ -21,6 +22,7 @@
   },
   "dependencies": {
     "@codspeed/vitest-plugin": "catalog:",
+    "@fast-check/vitest": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "catalog:"
