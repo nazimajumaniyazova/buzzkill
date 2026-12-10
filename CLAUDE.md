@@ -118,11 +118,13 @@ diagrams and the runtime data flow.
 - `pnpm --filter @buzzkill/web color-vision` shows the game, its sprites and the help screen under
   simulated protanopia, deuteranopia and tritanopia in `docs/accessibility/color-vision/` (#313).
 - `pnpm test:e2e` builds the web app and runs the Playwright tests in `apps/web/e2e` against
-  `vite preview`, in Chromium on an emulated Pixel 7 and a desktop; the tests tagged `@backend`
-  run against a second build with a backend, whose requests `e2e/fake-backend.ts` answers (#329).
-  Service workers are blocked, since Playwright's routes cannot see what one answers, except in
-  `e2e/service-worker.spec.ts`, which plays offline, takes an update and checks that the game can be
-  installed (ADR-0022).
+  `vite preview`, in Chromium on an emulated Pixel 7 and a desktop, and in WebKit on an iPhone 15
+  and a desktop (#346); the tests tagged `@backend` run in both engines against a second build with
+  a backend, whose requests `e2e/fake-backend.ts` answers (#329). Gestures that need the Chrome
+  DevTools Protocol skip in WebKit, and the desktop Safari draws at a pixel ratio of 1, at which
+  headless WebKit keeps up with a run. Service workers are blocked, since Playwright's routes
+  cannot see what one answers, except in `e2e/service-worker.spec.ts`, which plays offline, takes
+  an update and checks that the game can be installed (ADR-0022).
 - `pnpm assets` regenerates the game's atlases, the WAV fallbacks, the asset manifest and the
   site's icons in `apps/web/public` (#334) after a change to `packages/art`, a sound or a pipeline
   setting (ADR-0016); a test fails until then.
