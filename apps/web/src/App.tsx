@@ -38,6 +38,7 @@ import { LevelClearedDialog } from './LevelClearedDialog';
 import { LoadingScreen } from './LoadingScreen';
 import { MenuScreen } from './MenuScreen';
 import { applyMotion, reducesMotion, usePrefersReducedMotion } from './motion';
+import { NO_UPDATES, type Updates, type UpdateState } from './offline/updates';
 import { PauseDialog } from './PauseDialog';
 import { RunOverDialog } from './RunOverDialog';
 import { useScreenFocus } from './screen-focus';
@@ -103,6 +104,11 @@ interface AppProps {
    */
   readonly analytics?: Analytics;
   /**
+   * The updates of the game (ADR-0022): `main.tsx` registers the service worker of a production
+   * build; without it nothing ever waits.
+   */
+  readonly updates?: Updates;
+  /**
    * The sync of the device's achievements with the player's account (#221), or `null` without a
    * backend. The app makes its own from the backend when none is given; a test gives a fake.
    */
@@ -110,6 +116,9 @@ interface AppProps {
 }
 
 const whole = <T,>(value: T): T => value;
+
+/** Whether a new version of the game waits (ADR-0022). */
+const selectWaiting = (state: UpdateState): boolean => state.waiting;
 
 /** The game view comes with the game chunk (#112): the menus render without its code. */
 const GameView = lazy(() => importGameChunk().then(({ GameView }) => ({ default: GameView })));
@@ -274,6 +283,7 @@ export function App({
   fetchReplay: givenFetchReplay,
   analytics: givenAnalytics,
   achievementSync: givenAchievementSync,
+  updates = NO_UPDATES,
 }: AppProps): JSX.Element {
   // GitHub's way back (#217), read once from the address the page opened at.
   const [gitHubBack] = useState(() => gitHubBackOf(window.location.search));
@@ -304,6 +314,8 @@ export function App({
     givenRunQueue === undefined ? browserRunQueue(backend) : givenRunQueue,
   );
   const [analytics] = useState(() => givenAnalytics ?? browserAnalytics());
+  // Offered in the main menu only, so a new version never replaces the one a run plays.
+  const updateWaits = useStore(updates, selectWaiting);
   const [achievementSync] = useState(() =>
     givenAchievementSync !== undefined
       ? givenAchievementSync
@@ -674,6 +686,7 @@ export function App({
             onHelp={() => {
               send({ type: 'openHelp' });
             }}
+            onUpdate={updateWaits ? updates.apply : undefined}
           />
         );
       case 'achievements':
