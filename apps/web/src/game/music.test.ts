@@ -147,6 +147,23 @@ describe('createMusicPlayer', () => {
     expect(mixer.streamMusic).toHaveBeenCalledOnce();
   });
 
+  it('names the file it chose, once, so the offline cache can keep it (#335)', () => {
+    const onSource = vi.fn();
+    const mixer = { streamMusic: vi.fn(), stopMusic: vi.fn() };
+    const music = createMusicPlayer(mixer, {
+      sources: [OGG, MP3],
+      createElement: () => fakeElement([MP3.type]),
+      visibility: fakePage().visibility,
+      onSource,
+    });
+
+    music.follow('playing');
+    music.follow('stopped');
+    music.follow('playing');
+
+    expect(onSource).toHaveBeenCalledExactlyOnceWith(MP3.url);
+  });
+
   it('streams nothing when the browser can play none of the sources', () => {
     const { mixer, music, element } = setup([OGG], fakeElement([]));
 

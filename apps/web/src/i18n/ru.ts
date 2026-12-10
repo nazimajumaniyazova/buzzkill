@@ -63,6 +63,8 @@ export const ru: Dictionary = (format): Messages => ({
     settings: 'Настройки',
     help: 'Справка',
     achievements: 'Достижения',
+    updateReady: 'Готова новая версия игры.',
+    update: 'Обновить',
   },
   achievements: {
     title: 'Достижения',

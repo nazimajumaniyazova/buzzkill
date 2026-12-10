@@ -37,6 +37,11 @@ export interface MusicPlayerOptions {
   /** A new `<audio>` element, made at the first play so the menu downloads nothing. */
   readonly createElement: () => MusicElement;
   readonly visibility: PageVisibility;
+  /**
+   * Called once with the URL of the file chosen, at the first play: the offline cache keeps that
+   * file, the one encoding this browser plays (#335).
+   */
+  readonly onSource?: (url: string) => void;
 }
 
 /**
@@ -47,7 +52,7 @@ export interface MusicPlayerOptions {
  */
 export function createMusicPlayer(
   mixer: Pick<AudioMixer<string>, 'streamMusic' | 'stopMusic'>,
-  { sources, createElement, visibility }: MusicPlayerOptions,
+  { sources, createElement, visibility, onSource }: MusicPlayerOptions,
 ): MusicPlayer {
   if (sources.length === 0) {
     return { follow: () => undefined };
@@ -64,6 +69,7 @@ export function createMusicPlayer(
       const source = sources.find(({ type }) => made.canPlayType(type) !== '');
       if (source !== undefined) {
         made.src = source.url;
+        onSource?.(source.url);
       }
       element = source === undefined ? null : made;
     }

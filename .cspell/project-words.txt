@@ -58,6 +58,7 @@ PostgREST
 PractRand
 precache
 precached
+precaches
 precaching
 rasterizer
 rasterizes
@@ -90,6 +91,7 @@ unmatch
 unrs
 unstub
 valuetext
+vanillajs
 Vercel
 visibilitychange
 vite

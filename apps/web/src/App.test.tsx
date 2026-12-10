@@ -21,6 +21,7 @@ import { reportError } from './errors/report-error';
 import { importGameChunk } from './game/import-chunk';
 import type { GameAssetsResult } from './game/load-assets';
 import { loadGameAssets } from './game/load-assets';
+import { createUpdates } from './offline/updates';
 import type { GameEvent } from './state/bridge';
 import { createAppStore, type GameAssets, type Run } from './state/machine';
 import { DEFAULT_SETTINGS } from './state/settings/schema';
@@ -535,6 +536,29 @@ describe('App', () => {
     expect(screen.getByRole('dialog', { name: 'Paused' })).toHaveAccessibleDescription(
       'The run waits for you.',
     );
+  });
+
+  it('offers a new version in the menu only, never during a run (#335, ADR-0022)', async () => {
+    let newVersion: () => void = () => undefined;
+    const update = vi.fn(() => Promise.resolve());
+    const updates = createUpdates((options) => {
+      newVersion = options.onNeedRefresh;
+      return update;
+    });
+    render(<App updates={updates} />);
+    await startRun();
+
+    act(() => {
+      newVersion();
+    });
+    expect(screen.queryByRole('button', { name: 'Update now' })).not.toBeInTheDocument();
+    click('Game pauses itself');
+    expect(screen.queryByRole('button', { name: 'Update now' })).not.toBeInTheDocument();
+    click('Quit to menu');
+
+    expect(screen.getByText('A new version of the game is ready.')).toBeInTheDocument();
+    click('Update now');
+    expect(update).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('starts a run at once, in the Start click, when the game has loaded already', async () => {
