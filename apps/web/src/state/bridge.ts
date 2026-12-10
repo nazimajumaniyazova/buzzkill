@@ -12,9 +12,16 @@ export type GameEvent = Extract<
  * The bridge from a run to the machine: a pause or a resume of the game, a cleared level with the
  * time of day of the next one, and the end of the run with its replay become events. Score, lives and ammo never reach the machine; the HUD reads them from
  * `game.getHud()` with its own `useSyncExternalStore`. Returns the function that disconnects.
+ *
+ * The game starts, and reads the keys, before the effect that connects the bridge runs. A pause it
+ * took in between is reported at once: the paused game publishes nothing more, so the machine would
+ * otherwise stay in `playing`, where no key resumes it (#351).
  */
 export function connectGame(game: Game, send: (event: GameEvent) => void): () => void {
   let last = game.getHud();
+  if (last.paused) {
+    send({ type: 'gamePaused' });
+  }
   return game.subscribe((hud) => {
     if (hud.paused !== last.paused) {
       send({ type: hud.paused ? 'gamePaused' : 'gameResumed' });

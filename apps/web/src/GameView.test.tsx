@@ -612,6 +612,39 @@ describe('GameView', () => {
     expect(reported()).toEqual(['gamePaused']);
   });
 
+  it('keeps and reports a pause the game took before the view connected to it (#351)', () => {
+    const frames = installFrames();
+    // The game reads the keys from its start, in the effect that creates it, and the effects that
+    // connect it to the machine run after the next render: a pause key between the two pauses a
+    // game that nothing listens to yet.
+    const realCreateGame = vi.mocked(createGame).getMockImplementation();
+    if (realCreateGame === undefined) {
+      throw new Error('createGame is mocked with the real one');
+    }
+    vi.mocked(createGame).mockImplementationOnce((options) => {
+      const game = realCreateGame(options);
+      return {
+        ...game,
+        start() {
+          game.start();
+          game.pause();
+        },
+      };
+    });
+    const view = renderView();
+
+    expect(reported()).toEqual(['gamePaused']);
+    expect(frames.pending()).toBe(0);
+
+    // The machine mirrors the pause, and the game goes on only on the player's command.
+    view.rerender({ paused: true });
+    expect(frames.pending()).toBe(0);
+    view.rerender({ paused: false });
+
+    expect(reported()).toEqual(['gamePaused', 'gameResumed']);
+    expect(frames.pending()).toBe(1);
+  });
+
   it('reports the end of the run once and starts a new run on a new run object', () => {
     const frames = installFrames();
     const view = renderView();
