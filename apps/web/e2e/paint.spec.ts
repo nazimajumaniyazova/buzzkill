@@ -12,23 +12,30 @@ test.describe('the paints of the start page', { tag: '@mouse' }, () => {
       await page.goto('/');
       await expect(page.getByRole('heading', { level: 1, name: 'Buzzkill' })).toBeVisible();
 
+      // The entries arrive once the frame is presented, which a cold headless browser on Windows
+      // does up to about 1.5 s after the first frame (#347): the test waits for both, up to 5 s.
       const paints = await page.evaluate(
         () =>
           new Promise<string[]>((resolve) => {
-            const names: string[] = [];
+            const names = new Set<string>();
+            const settle = (): void => {
+              if (names.has('first-contentful-paint') && names.has('largest-contentful-paint')) {
+                resolve([...names]);
+              }
+            };
             const observe = (type: string): void => {
               new PerformanceObserver((list) => {
                 for (const entry of list.getEntries()) {
-                  names.push(entry.entryType === 'paint' ? entry.name : entry.entryType);
+                  names.add(entry.entryType === 'paint' ? entry.name : entry.entryType);
                 }
+                settle();
               }).observe({ type, buffered: true });
             };
             observe('paint');
             observe('largest-contentful-paint');
-            // The buffered entries arrive in a task of their own.
             setTimeout(() => {
-              resolve(names);
-            }, 500);
+              resolve([...names]);
+            }, 5000);
           }),
       );
 
