@@ -24,6 +24,8 @@
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "web-vitals": "catalog:",
+    "workbox-window": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -46,6 +48,7 @@
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vite-plugin-pwa": "catalog:",
     "vitest": "catalog:",
     "vitest-axe": "catalog:"
   }

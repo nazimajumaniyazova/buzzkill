@@ -11,7 +11,8 @@ import { ToastProvider } from '@buzzkill/ui';
 import { type JSX, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AchievementsScreen } from './AchievementsScreen';
-import { type Analytics, createAnalytics } from './analytics/analytics';
+import type { Analytics } from './analytics/analytics';
+import { browserAnalytics } from './analytics/browser-analytics';
 import { AnnouncerProvider, createAnnouncer } from './announcer';
 import { type AchievementSync, createAchievementSync } from './backend/achievement-sync';
 import { type Backend, createBackend } from './backend/client';
@@ -37,6 +38,7 @@ import { LevelClearedDialog } from './LevelClearedDialog';
 import { LoadingScreen } from './LoadingScreen';
 import { MenuScreen } from './MenuScreen';
 import { applyMotion, reducesMotion, usePrefersReducedMotion } from './motion';
+import { NO_UPDATES, type Updates, type UpdateState } from './offline/updates';
 import { PauseDialog } from './PauseDialog';
 import { RunOverDialog } from './RunOverDialog';
 import { useScreenFocus } from './screen-focus';
@@ -97,10 +99,15 @@ interface AppProps {
    */
   readonly fetchReplay?: (runId: string) => Promise<StoredReplay>;
   /**
-   * What the game counts (ADR-0019). The app makes its own from the build's environment and the
-   * browser's privacy signals when none is given; a test gives a fake.
+   * What the game counts (ADR-0019). `Root` gives the page's, which also measures the web vitals
+   * (#333); without one the app makes its own the same way, and a test gives a fake.
    */
   readonly analytics?: Analytics;
+  /**
+   * The updates of the game (ADR-0022): `main.tsx` registers the service worker of a production
+   * build; without it nothing ever waits.
+   */
+  readonly updates?: Updates;
   /**
    * The sync of the device's achievements with the player's account (#221), or `null` without a
    * backend. The app makes its own from the backend when none is given; a test gives a fake.
@@ -109,6 +116,9 @@ interface AppProps {
 }
 
 const whole = <T,>(value: T): T => value;
+
+/** Whether a new version of the game waits (ADR-0022). */
+const selectWaiting = (state: UpdateState): boolean => state.waiting;
 
 /** The game view comes with the game chunk (#112): the menus render without its code. */
 const GameView = lazy(() => importGameChunk().then(({ GameView }) => ({ default: GameView })));
@@ -153,24 +163,6 @@ async function fetchFromBackend(backend: Backend | null, runId: string): Promise
   } catch {
     return { ok: false, problem: 'offline' };
   }
-}
-
-/**
- * The analytics of this page (ADR-0019): nothing counts without the build's website id, or under
- * Do Not Track or Global Privacy Control, which are read here once.
- */
-function browserAnalytics(): Analytics {
-  // Not in TypeScript's DOM types yet; only `true` means the player opted out.
-  const gpc: unknown = Reflect.get(window.navigator, 'globalPrivacyControl');
-  return createAnalytics({
-    env: import.meta.env,
-    hostname: window.location.hostname,
-    privacy: {
-      doNotTrack: window.navigator.doNotTrack,
-      globalPrivacyControl: typeof gpc === 'boolean' ? gpc : undefined,
-    },
-    fetch: (url, init) => window.fetch(url, init),
-  });
 }
 
 /** The queue of this build, or `null` when it has no backend (#220). */
@@ -291,6 +283,7 @@ export function App({
   fetchReplay: givenFetchReplay,
   analytics: givenAnalytics,
   achievementSync: givenAchievementSync,
+  updates = NO_UPDATES,
 }: AppProps): JSX.Element {
   // GitHub's way back (#217), read once from the address the page opened at.
   const [gitHubBack] = useState(() => gitHubBackOf(window.location.search));
@@ -321,6 +314,8 @@ export function App({
     givenRunQueue === undefined ? browserRunQueue(backend) : givenRunQueue,
   );
   const [analytics] = useState(() => givenAnalytics ?? browserAnalytics());
+  // Offered in the main menu only, so a new version never replaces the one a run plays.
+  const updateWaits = useStore(updates, selectWaiting);
   const [achievementSync] = useState(() =>
     givenAchievementSync !== undefined
       ? givenAchievementSync
@@ -691,6 +686,7 @@ export function App({
             onHelp={() => {
               send({ type: 'openHelp' });
             }}
+            onUpdate={updateWaits ? updates.apply : undefined}
           />
         );
       case 'achievements':

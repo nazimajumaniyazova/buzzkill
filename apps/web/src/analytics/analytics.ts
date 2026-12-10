@@ -7,8 +7,9 @@ import type { Difficulty, HeroId } from '@buzzkill/game';
 export const ANALYTICS_ENDPOINT = 'https://gateway.umami.is/api/send';
 
 /**
- * The events the game counts (#223), each with its properties: aggregates only, nothing that
- * names or follows a player. `slower` marks a run at a slower game speed (ADR-0014).
+ * The events the game counts (#223), and the page's web vitals (#333), each with its properties:
+ * aggregates only, nothing that names or follows a player. `slower` marks a run at a slower game
+ * speed (ADR-0014).
  */
 interface AnalyticsEvents {
   readonly game_start: {
@@ -22,6 +23,15 @@ interface AnalyticsEvents {
   readonly boss_defeated: { readonly slower: boolean };
   readonly daily_played: Readonly<Record<string, never>>;
   readonly replay_watched: Readonly<Record<string, never>>;
+  /**
+   * A core web vital of the page (ADR-0021, #333), once per page view, with the rating of its
+   * thresholds: LCP and INP in milliseconds, CLS without a unit.
+   */
+  readonly web_vital: {
+    readonly metric: 'LCP' | 'INP' | 'CLS';
+    readonly value: number;
+    readonly rating: 'good' | 'needs-improvement' | 'poor';
+  };
 }
 
 type EventName = keyof AnalyticsEvents;
@@ -50,6 +60,11 @@ interface AnalyticsOptions {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const NOTHING: Analytics = { track: () => undefined };
+
+/** Whether `analytics` sends anything, so that the page does not measure for nobody. */
+export function isCounting(analytics: Analytics): boolean {
+  return analytics !== NOTHING;
+}
 
 /**
  * The website id of a production build, or `null`: only production counts (ADR-0019). The build's

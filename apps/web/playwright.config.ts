@@ -42,6 +42,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${String(PORT)}`,
     trace: 'on-first-retry',
+    // A service worker answers before Playwright's routes see a request (ADR-0022): only the tests
+    // of the worker itself let it in.
+    serviceWorkers: 'block',
   },
   // Each project runs the tests tagged for its pointer.
   projects: [

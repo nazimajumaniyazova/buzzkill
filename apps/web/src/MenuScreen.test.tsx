@@ -114,4 +114,33 @@ describe('MenuScreen', () => {
 
     expect(onPreload).not.toHaveBeenCalled();
   });
+
+  it('says a new version waits and offers to update, after the menu (#335)', async () => {
+    const onUpdate = vi.fn();
+    const { container } = render(
+      <MenuScreen
+        onPlay={vi.fn()}
+        onDaily={vi.fn()}
+        onPreload={vi.fn()}
+        onSettings={vi.fn()}
+        onAchievements={vi.fn()}
+        onHelp={vi.fn()}
+        onUpdate={onUpdate}
+        dailyBest={null}
+      />,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent('A new version of the game is ready.');
+    expect(screen.getAllByRole('button').at(-1)).toHaveTextContent('Update now');
+    fireEvent.click(screen.getByRole('button', { name: 'Update now' }));
+    expect(onUpdate).toHaveBeenCalledOnce();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it('says nothing of updates while none waits', () => {
+    setup();
+
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Update now' })).not.toBeInTheDocument();
+  });
 });

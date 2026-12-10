@@ -19,9 +19,11 @@ module.exports = {
     {
       name: 'not-to-unresolvable',
       severity: 'error',
-      comment: 'An import that cannot be resolved is a typo or a missing dependency.',
+      comment:
+        'An import that cannot be resolved is a typo or a missing dependency. The virtual ' +
+        'module of a Vite plugin has no file: TypeScript checks its declared types.',
       from: {},
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: '^virtual:' },
     },
     {
       name: 'engine-is-standalone',
