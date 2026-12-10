@@ -11,7 +11,8 @@ import { ToastProvider } from '@buzzkill/ui';
 import { type JSX, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 
 import { AchievementsScreen } from './AchievementsScreen';
-import { type Analytics, createAnalytics } from './analytics/analytics';
+import type { Analytics } from './analytics/analytics';
+import { browserAnalytics } from './analytics/browser-analytics';
 import { AnnouncerProvider, createAnnouncer } from './announcer';
 import { type AchievementSync, createAchievementSync } from './backend/achievement-sync';
 import { type Backend, createBackend } from './backend/client';
@@ -98,8 +99,8 @@ interface AppProps {
    */
   readonly fetchReplay?: (runId: string) => Promise<StoredReplay>;
   /**
-   * What the game counts (ADR-0019). The app makes its own from the build's environment and the
-   * browser's privacy signals when none is given; a test gives a fake.
+   * What the game counts (ADR-0019). `Root` gives the page's, which also measures the web vitals
+   * (#333); without one the app makes its own the same way, and a test gives a fake.
    */
   readonly analytics?: Analytics;
   /**
@@ -162,24 +163,6 @@ async function fetchFromBackend(backend: Backend | null, runId: string): Promise
   } catch {
     return { ok: false, problem: 'offline' };
   }
-}
-
-/**
- * The analytics of this page (ADR-0019): nothing counts without the build's website id, or under
- * Do Not Track or Global Privacy Control, which are read here once.
- */
-function browserAnalytics(): Analytics {
-  // Not in TypeScript's DOM types yet; only `true` means the player opted out.
-  const gpc: unknown = Reflect.get(window.navigator, 'globalPrivacyControl');
-  return createAnalytics({
-    env: import.meta.env,
-    hostname: window.location.hostname,
-    privacy: {
-      doNotTrack: window.navigator.doNotTrack,
-      globalPrivacyControl: typeof gpc === 'boolean' ? gpc : undefined,
-    },
-    fetch: (url, init) => window.fetch(url, init),
-  });
 }
 
 /** The queue of this build, or `null` when it has no backend (#220). */
