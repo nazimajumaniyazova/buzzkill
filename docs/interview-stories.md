@@ -41,7 +41,8 @@ _Draft._ Stages 2 and 3: #46, #48, #50, #51, #62, #68, #69.
     (#62), pinned scenarios and invariants over whole runs (#69).
 - **Result:** The legacy folder went in one pull request of 1,509 deleted lines, together with
   every exception the tools made for it (#68); the 32 tests went with it, because the simulation,
-  replay and golden tests covered the behavior by then. Stage 3 ended with release v0.1.0 on 2026-11-05.
+  replay and golden tests covered the behavior by then. Stage 3 ended with release v0.1.0 on
+  2026-11-05.
 
 ## 2. A headless simulation behind a React shell
 
