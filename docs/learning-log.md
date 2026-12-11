@@ -12,7 +12,8 @@ Every stage answers three questions:
 
 Every accepted ADR gets a story draft in STAR format (Situation, Task, Action, Result), with numbers
 where there are any. The drafts collect the facts of the decision; the owner rewrites them in her
-own words before telling them.
+own words before telling them. [interview-stories.md](interview-stories.md) picks seven of them to
+prepare for an interview.
 
 ## Stage 1 — Foundation
 
