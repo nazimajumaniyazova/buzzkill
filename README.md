@@ -53,8 +53,8 @@ The keys can be changed in the settings, and the help screen in the game shows t
 - **Backend:** Supabase: Postgres with Row Level Security, and an Edge Function that verifies runs.
 - **Quality:** Vitest with fast-check, Testing Library and axe, Playwright in Chromium and WebKit,
   visual regression of every story, pgTAP, CodSpeed benchmarks and Lighthouse CI.
-- **In production:** Vercel with a preview per pull request, a Workbox service worker, Sentry for
-  errors and Umami for cookie-less counts.
+- **In production:** Vercel with a preview per pull request, and a Workbox service worker. Sentry
+  for errors and Umami for cookie-less counts are in the code and wait for their accounts.
 
 ## Architecture
 
@@ -135,7 +135,7 @@ of JavaScript and CSS (gzip) of its 150 kB budget, which CI checks on every pull
 
 ## What the game counts
 
-Production builds count six events with Umami Cloud, to balance the game
+Once its Umami Cloud account exists, production will count six events, to balance the game
 ([ADR-0019](docs/adr/0019-analytics.md)): a run started, a level reached, a death and its cause,
 the queen defeated, a daily challenge played and a replay watched. No cookie, no identifier and
 nothing about the player or the device is sent, and nothing at all under Do Not Track or Global
