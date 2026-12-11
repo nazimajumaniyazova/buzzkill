@@ -46,7 +46,7 @@ _Draft._ Stages 2 and 3: #46, #48, #50, #51, #62, #68, #69.
 
 ## 2. A headless simulation behind a React shell
 
-_Draft._ ADR-0002, ADR-0003, ADR-0004, ADR-0006; #109, #112.
+_Draft._ ADR-0002, ADR-0003, ADR-0004, ADR-0006; #119, #124.
 
 - **Situation:** In the 2023 code the game, its drawing and its menus were one thing: nothing ran
   without a canvas, `Image` and `Audio`, and the screens were a switch in `App`.
@@ -62,9 +62,9 @@ _Draft._ ADR-0002, ADR-0003, ADR-0004, ADR-0006; #109, #112.
   - The flow of screens is one pure transition function over discriminated unions, held by a
     store of 50 lines and a hook over `useSyncExternalStore`, with tests over every transition
     and a test that the diagram in the docs matches it (ADR-0006).
-  - The code that only a run needs downloads after the menu, in a chunk of its own (#112).
+  - The code that only a run needs downloads after the menu, in a chunk of its own (#124).
 - **Result:** One tick costs 0.016 ms and a three-minute run 89 ms, in Node with no DOM, which is
-  what made story 3 possible. Ten seconds of play make 32 HUD commits and no render of `App` (#109).
+  what made story 3 possible. Ten seconds of play make 32 HUD commits and no render of `App` (#119).
   The main chunk is 117.4 kB gzipped against a budget of 150 kB.
 
 ## 3. A server that plays every record again
@@ -94,22 +94,22 @@ _Draft._ ADR-0009, ADR-0007; #62, #229, #233, #234, #238.
 
 ## 4. The worker we did not build
 
-_Draft._ ADR-0008; #279, #281, #282, #283, #286.
+_Draft._ ADR-0008; #292, #299, #300, #303, #304.
 
 - **Situation:** The plan proposed moving the game into a Web Worker with `OffscreenCanvas`, so
   that the main thread stays free. The move would cost a message protocol for input, the HUD,
   audio, achievements, analytics, replays and the debug overlay.
 - **Task:** Decide with numbers whether the move pays for that cost.
 - **Action:** A `pnpm measure` script played the golden campaign in Chromium, with the GPU and in
-  software, and recorded each frame's work (#279). The main thread's work at the 95th percentile
+  software, and recorded each frame's work (#292). The main thread's work at the 95th percentile
   was 0.3 ms on the desktop and 3.2 ms with the CPU slowed four times. In software the frame was
   the canvas drawing, which a worker would move but not speed up. The owner chose to stay on the
   main thread, with three written triggers to look again. The work went where the numbers pointed:
-  drawing each city layer only in the band it paints (#281), and sprites on whole pixels with no
-  clear under the opaque sky (#283). Grouping the draws by atlas was measured and dropped (#282).
+  drawing each city layer only in the band it paints (#300), and sprites on whole pixels with no
+  clear under the opaque sky (#303). Grouping the draws by atlas was measured and dropped (#304).
 - **Result:** In software, the throttled phone went from 12.9 to 32.3 frames a second, and the
   desktop's 95th percentile from 14.1 to 6.2 ms. With the GPU every budget holds: 60 FPS, 0.4 ms a
-  frame, LCP 1.46 s on slow 4G. Lighthouse checks every preview (#286). No worker and no protocol
+  frame, LCP 1.46 s on slow 4G. Lighthouse checks every preview (#299). No worker and no protocol
   to maintain.
 
 ## 5. A design system with one source of truth
@@ -159,9 +159,9 @@ _Draft._ Stage 10 and ADR-0014; #317, #321, #322, #323, #324, #326.
 
 ## 7. A pause lost in the first frames
 
-_Draft._ #346, #351, #353.
+_Draft._ #350, #353.
 
-- **Situation:** Once the end-to-end tests ran in WebKit as well as Chromium (#346), the keyboard
+- **Situation:** Once the end-to-end tests ran in WebKit as well as Chromium (#350), the keyboard
   test failed in most local runs: Escape at the start of a run opened no pause dialog. It passed
   alone, so it looked like a flaky test.
 - **Task:** Find whether the test or the game was wrong, and fix the right one.
