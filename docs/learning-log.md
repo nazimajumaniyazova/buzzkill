@@ -673,3 +673,52 @@ owner's; the STAR drafts below are facts gathered from the pull requests and iss
     Windows, which became #347.
 - **Result:** One page answers where a new test goes. The seed and the threshold are checked on
   every pull request, and both filed gaps were closed in the same stage.
+
+## Stage 12 — Showcase
+
+_The stage ran from 2026-12-10 to 2026-12-11: 4 pull requests (#361 to #364) and no ADR, since
+every change was to documentation. The README became the project's showcase, `docs/architecture.md`
+caught up with stages 4 to 11, `docs/interview-stories.md` picked seven of the drafts below to
+prepare for interviews, and `docs/case-study.md` tells the whole path, with a chapter on
+determinism and the server that plays every record again. Three things wait for the owner: the
+gameplay GIF and the words of "What I learned" in the README (#356), the repository's description
+and topics (#359), and the Vercel project of Storybook, without which the README's Storybook
+button answers 404. The three answers are the owner's; the STAR draft below is facts gathered from
+the pull requests._
+
+### What did I learn?
+
+### What was hard?
+
+### What would I do differently?
+
+### STAR stories
+
+#### A showcase that says what the repository does (#356, #360, #357)
+
+- **Situation:** The pages a visitor reads first had fallen behind the code. The README said that
+  v0.1 came next, while the latest release was v0.47.5, claimed 99 % coverage where CI holds a
+  threshold per package, and said nothing of the backend, the design system, accessibility,
+  offline play or the tests. `docs/architecture.md` still described stage 3: its diagrams dashed
+  the backend as planned, it had no `packages/server` and no service worker, and its table said
+  the hosted Supabase project did not exist, although it had run since 2026-11-30.
+- **Task:** Turn the README into the project's showcase, bring the architecture up to date, and
+  write a case study, with every number taken from the repository on the day and nothing claimed
+  that does not run.
+- **Action:**
+  - Each number of the README came from a command on `main`: 2,023 Vitest tests from
+    `vitest run`, 31 end-to-end tests in two engines from `playwright test --list`, 117.4 kB from
+    the budget script. The picture is a frame of a production build played on a fixed seed.
+  - Sentry and Umami are described as in the code and waiting for their accounts, not as running,
+    and the architecture's diagrams dash both as waiting for an account.
+  - Writing the case study from the ADRs found where they and the code part: ADR-0009 names a
+    table for sine and cosine where the code sums a series, and ADR-0007's 125 to 187 ms for the
+    campaign is the coarse figure its amendment replaced with 50 to 60 ms. The case study tells
+    what the code does.
+  - The drafts of this log cite the issue of a change; the showcase pages link the pull request
+    that merged it, nine numbers in all.
+  - The Storybook button was found to answer 404: the Vercel project of stage 4 was never
+    created. It was said in the pull request rather than hidden.
+- **Result:** Four pages a visitor or an interviewer reads, each checked against the repository
+  on the day it merged. What only the owner can do, the GIF, the words of "What I learned" and the
+  repository's settings, is marked where it goes rather than written for the owner.
