@@ -170,5 +170,7 @@ The game runs without a backend: the boards and the profile need a local Supabas
 - [Threat model](docs/threat-model.md) and the [security policy](SECURITY.md)
 - [Assets](docs/assets.md) and [ASSETS.md](ASSETS.md): every image and sound, its author and
   license
+- [Case study](docs/case-study.md): from the 2023 team project to this architecture, and how the
+  server checks a record by playing it again
 - [Learning log](docs/learning-log.md) and [Interview stories](docs/interview-stories.md)
 - [Contributing](CONTRIBUTING.md) and the [changelog](CHANGELOG.md)
