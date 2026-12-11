@@ -62,7 +62,8 @@
   ],
   "packages": {
     ".": {
-      "package-name": "buzzkill"
+      "package-name": "buzzkill",
+      "release-as": "1.0.0"
     }
   }
 }
