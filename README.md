@@ -146,7 +146,8 @@ Privacy Control.
 <!-- The owner writes this section, from the answers in docs/learning-log.md. -->
 
 My notes from every stage, with what went wrong and what I would do differently, are in the
-[learning log](docs/learning-log.md).
+[learning log](docs/learning-log.md). Seven stories from it, short enough to tell in an interview,
+are in [Interview stories](docs/interview-stories.md).
 
 ## Run it locally
 
@@ -169,4 +170,5 @@ The game runs without a backend: the boards and the profile need a local Supabas
 - [Threat model](docs/threat-model.md) and the [security policy](SECURITY.md)
 - [Assets](docs/assets.md) and [ASSETS.md](ASSETS.md): every image and sound, its author and
   license
+- [Learning log](docs/learning-log.md) and [Interview stories](docs/interview-stories.md)
 - [Contributing](CONTRIBUTING.md) and the [changelog](CHANGELOG.md)
