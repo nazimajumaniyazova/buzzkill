@@ -373,11 +373,13 @@ more time (#114).
   replay and its hash are those of normal speed. The run carries its speed, and only runs at 100 %
   enter the leaderboard (ADR-0014).
 - **Focus follows the screen (#310).** The button that changes the screen leaves the page with it,
-  so `useScreenFocus` in `src/screen-focus.ts` moves focus to the new screen's heading, or to the
-  game's region during a run and to the replay's while one plays. Dialogs take focus themselves
-  (`showModal()`), and a screen that loads on demand is waited for. `e2e/keyboard.spec.ts` goes
-  through the menus, a run, its pause and end and the replay with Tab, Enter and Escape alone, and
-  checks where focus lands at each step. The help screen's "In the menus" tells players the keys.
+  so `useScreenFocus` in `src/screen-focus.ts` moves focus to the new screen's heading, or into the
+  game during a run and to the replay's region while one plays. The game's canvas has the role
+  `application`, so a screen reader gives it the keys: NVDA leaves browse mode there by itself,
+  which it did not do on the region (#369). Dialogs take focus themselves (`showModal()`), and a
+  screen that loads on demand is waited for. `e2e/keyboard.spec.ts` goes through the menus, a run,
+  its pause and end and the replay with Tab, Enter and Escape alone, and checks where focus lands
+  at each step. The help screen's "In the menus" tells players the keys.
 - **Zoom and narrow screens (#311).** Every screen of the shell reflows at 320 CSS pixels wide
   (WCAG 1.4.10) and at 200% zoom of a 1280 × 720 window, 640 × 360 CSS pixels (WCAG 1.4.4): it
   scrolls only up and down, and a key cap never breaks over two lines. `e2e/reflow.spec.ts` checks
