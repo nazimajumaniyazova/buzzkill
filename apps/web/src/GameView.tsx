@@ -377,7 +377,8 @@ export function GameView({
     // `game` is fixed over the whole window, so on a touch screen every finger lands in it, where
     // the browser's own gestures are off (#153).
     <main aria-label={t.game.label} className="game" hidden={hidden}>
-      <canvas ref={canvasRef} className="game-canvas">
+      {/* An application to a screen reader, which then leaves the keys to the game (#369). */}
+      <canvas ref={canvasRef} className="game-canvas" role="application" aria-label={t.game.canvas}>
         {t.game.canvas}
       </canvas>
       {debug && <pre ref={debugPanelRef} className="debug-panel" />}

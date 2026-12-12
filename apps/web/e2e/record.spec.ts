@@ -27,7 +27,7 @@ test.describe('the way of a record', { tag: '@backend' }, () => {
     await page.goto('/?seed=7');
     await page.getByRole('button', { name: 'Play' }).click();
     await page.getByRole('button', { name: 'Start' }).click();
-    await expect(page.getByRole('main', { name: 'Game' })).toBeFocused();
+    await expect(page.getByRole('application', { name: 'Buzzkill game screen' })).toBeFocused();
     // A shot for each press of the trigger, four a second, until the run is lost.
     const over = page.getByRole('dialog', { name: 'Game over' });
     await expect

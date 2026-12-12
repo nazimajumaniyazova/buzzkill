@@ -128,14 +128,15 @@ to 50% before the run; only the boards care about the speed.
 
 ### 7. The run
 
-- [ ] **Do:** press Enter on Start. **Hear:** "Game, main landmark" as focus moves to the game,
-      and "Level 1. Go!"
-- [ ] **Do:** press the arrows and Space without pressing anything else first. Note whether the
-      hero moves and shoots, or whether NVDA reads the page instead and you had to press NVDA+Space.
-      Write down which, with what NVDA said.
+- [ ] **Do:** press Enter on Start. **Hear:** "Game, main landmark" and "Buzzkill game screen,
+      application" as focus moves into the game, the low beep of focus mode, and "Level 1. Go!"
+      NVDA leaves browse mode by itself there (#369), so the game gets its keys.
+- [ ] **Do:** press the arrows and Space without pressing anything else first. **See:** the hero
+      moves and shoots. If NVDA reads the page instead, such as "no next landmark" on D, write it
+      down with what NVDA said.
 - [ ] **Hear, while you play**, each once, without having to look:
-  - a hit on the hero: "Hit! 2 lives left." (on Normal; Easy starts with more)
-  - a heart: "Extra life! 3 lives now."
+  - a hit on the hero: "Hit! 4 lives left." (Normal starts with 5 lives, Easy with 7, Hard with 3)
+  - a heart: "Extra life! 5 lives now." (the lives as the game counts them)
   - a hexagon: "Shield on for 5 seconds." (the seconds as the game gives them)
   - a lightning bolt: "Rapid fire for 5 seconds."
   - a crate of rounds says nothing: the rounds are counted in the status.
