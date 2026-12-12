@@ -12,7 +12,8 @@ the simulation deterministic, so that a server can play every record again befor
 
 At a glance, on 2026-12-10:
 
-- 226 merged pull requests and 54 releases, from v0.1.0 to v0.47.5, in seven weeks;
+- 226 merged pull requests and 54 releases, from v0.1.0 to v0.47.5, in seven weeks, then v1.0.0
+  on 2026-12-12 to close the plan;
 - 22 [Architecture Decision Records][adr], each with the options rejected;
 - 2,023 Vitest tests, 31 Playwright tests run in Chromium and WebKit, 118 reference pictures;
 - a main chunk of 117.4 kB gzipped against a budget of 150 kB.

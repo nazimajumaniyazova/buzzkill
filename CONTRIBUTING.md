@@ -175,10 +175,10 @@ Releases follow Semantic Versioning and the milestones of the project plan (v0.1
 Polished, and so on). release-please (ADR-0011) keeps a pull request titled `chore(release): x.y.z`
 open against `main`: it accumulates the changelog from the Conventional Commits merged since the last
 release and bumps `version` in `package.json`. Merging that pull request creates the tag `vx.y.z` and
-the GitHub Release; nothing is released by hand and `CHANGELOG.md` is never edited by hand. Until 1.0,
-breaking changes bump the minor version. A milestone that needs a version release-please would not
-choose, such as 1.0.0, sets `release-as` in `release-please-config.json`, and the next pull request
-after the tag removes it again.
+the GitHub Release; nothing is released by hand and `CHANGELOG.md` is never edited by hand. Since
+v1.0.0 a breaking change bumps the major version, a feature the minor and a fix the patch. A
+milestone that needs a version release-please would not choose, as v1.0.0 did, sets `release-as`
+in `release-please-config.json`, and the next pull request after the tag removes it again.
 
 The action runs with the workflow's own `GITHUB_TOKEN`. Tags it creates do not trigger other
 workflows, which is fine: production deploys come from the merge commit on `main`.
