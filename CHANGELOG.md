@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.5...v1.0.0) (2026-12-11)
+
+
+### Features
+
+* **web:** count the web vitals of production in Umami ([#344](https://github.com/nazimajumaniyazova/buzzkill/issues/344)) ([67e2662](https://github.com/nazimajumaniyazova/buzzkill/commit/67e26628defb88fea497cc06392dd9a84e8a94c2)), closes [#333](https://github.com/nazimajumaniyazova/buzzkill/issues/333)
+* **web:** give the game a manifest, icons and a favicon ([#341](https://github.com/nazimajumaniyazova/buzzkill/issues/341)) ([3ed3af5](https://github.com/nazimajumaniyazova/buzzkill/commit/3ed3af54d5c22bdddfd65fd0f850ed2904c1c367)), closes [#334](https://github.com/nazimajumaniyazova/buzzkill/issues/334)
+* **web:** move focus to each new screen ([#321](https://github.com/nazimajumaniyazova/buzzkill/issues/321)) ([eff5f2d](https://github.com/nazimajumaniyazova/buzzkill/commit/eff5f2d9e7689105ce7feee28a5b7895b54d9190)), closes [#310](https://github.com/nazimajumaniyazova/buzzkill/issues/310)
+* **web:** play offline after one visit and update between runs ([#345](https://github.com/nazimajumaniyazova/buzzkill/issues/345)) ([a1d32b7](https://github.com/nazimajumaniyazova/buzzkill/commit/a1d32b7f1d0a5a8d29c45196e1c887bc96f6dc2b)), closes [#335](https://github.com/nazimajumaniyazova/buzzkill/issues/335)
+* **web:** send the errors of production to Sentry ([#343](https://github.com/nazimajumaniyazova/buzzkill/issues/343)) ([b224e8c](https://github.com/nazimajumaniyazova/buzzkill/commit/b224e8c348398b174126c0dc104155077f809947)), closes [#332](https://github.com/nazimajumaniyazova/buzzkill/issues/332)
+* **web:** serve a strict content security policy ([#318](https://github.com/nazimajumaniyazova/buzzkill/issues/318)) ([6c4b280](https://github.com/nazimajumaniyazova/buzzkill/commit/6c4b28008ac0dd4ce3f290e9382c45836665e668)), closes [#314](https://github.com/nazimajumaniyazova/buzzkill/issues/314)
+
+
+### Bug fixes
+
+* **ui:** keep an earlier story's pixels out of the next picture ([#354](https://github.com/nazimajumaniyazova/buzzkill/issues/354)) ([d4e22ba](https://github.com/nazimajumaniyazova/buzzkill/commit/d4e22baf1b7273c2b46c097dc6c3c1f3b2209bea)), closes [#352](https://github.com/nazimajumaniyazova/buzzkill/issues/352)
+* **ui:** keep every control state visible under forced colors ([#323](https://github.com/nazimajumaniyazova/buzzkill/issues/323)) ([ce89fbc](https://github.com/nazimajumaniyazova/buzzkill/commit/ce89fbc024528a9e6a23bac0f06e354c918ac675)), closes [#312](https://github.com/nazimajumaniyazova/buzzkill/issues/312)
+* **web:** keep a pause the game takes before the shell listens ([#353](https://github.com/nazimajumaniyazova/buzzkill/issues/353)) ([1bb8654](https://github.com/nazimajumaniyazova/buzzkill/commit/1bb86544252017226a3a11028eadd4c9b8d04046)), closes [#351](https://github.com/nazimajumaniyazova/buzzkill/issues/351)
+* **web:** keep the controls whole on a narrow screen ([#322](https://github.com/nazimajumaniyazova/buzzkill/issues/322)) ([268e39a](https://github.com/nazimajumaniyazova/buzzkill/commit/268e39a37ab3302ed320519e1374f40da3228a01)), closes [#222](https://github.com/nazimajumaniyazova/buzzkill/issues/222)
+* **web:** tell the queen's rage and the power-ups apart without color ([#324](https://github.com/nazimajumaniyazova/buzzkill/issues/324)) ([db145cd](https://github.com/nazimajumaniyazova/buzzkill/commit/db145cd8d3ff48ef5777bef7d681a6666ba98c0f)), closes [#313](https://github.com/nazimajumaniyazova/buzzkill/issues/313)
+
 ## [0.47.5](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.4...v0.47.5) (2026-12-03)
 
 
