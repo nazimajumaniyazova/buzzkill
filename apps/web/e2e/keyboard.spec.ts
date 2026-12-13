@@ -64,10 +64,12 @@ test.describe('the keyboard alone', { tag: '@mouse' }, () => {
     await tabTo(page, page.getByRole('button', { name: 'Start' }));
     await page.keyboard.press('Enter');
 
-    // The run takes focus on its own region, where the keys play it, as soon as the region is in
-    // the page. The game reads the keys from the effect that starts it, which then shows its status,
-    // so a player's first key goes to a game on screen (#351).
-    await expect(page.getByRole('main', { name: 'Game' })).toBeFocused();
+    // The run takes focus on the game itself, where the keys play it, as soon as it is in the page:
+    // an application, so NVDA leaves browse mode by itself and the keys reach the game (#369). The
+    // game reads the keys from the effect that starts it, which then shows its status, so a
+    // player's first key goes to a game on screen (#351).
+    const game = page.getByRole('application', { name: 'Buzzkill game screen' });
+    await expect(game).toBeFocused();
     await expect(page.getByRole('region', { name: 'Game status' })).toBeVisible();
     await page.keyboard.press('Escape');
     const paused = page.getByRole('dialog', { name: 'Paused' });
@@ -75,7 +77,8 @@ test.describe('the keyboard alone', { tag: '@mouse' }, () => {
     await expect(paused.getByRole('button', { name: 'Resume' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(paused).toBeHidden();
-    await expectFocusOnScreen(page);
+    // Back on the game, or a screen reader would read the page again instead of playing.
+    await expect(game).toBeFocused();
 
     // The hero never moves, so the run is lost in about 25 seconds of game time.
     const over = page.getByRole('dialog', { name: 'Game over' });

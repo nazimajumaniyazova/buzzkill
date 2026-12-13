@@ -233,6 +233,16 @@ describe('GameView', () => {
     expect(onEvent).not.toHaveBeenCalled();
   });
 
+  it('makes the canvas an application in the game region, which NVDA gives the keys (#369)', () => {
+    installFrames();
+    renderView();
+
+    const game = screen.getByRole('main', { name: 'Game' });
+    const canvas = screen.getByRole('application', { name: 'Buzzkill game screen' });
+    expect(canvas.tagName).toBe('CANVAS');
+    expect(game).toContainElement(canvas);
+  });
+
   it('runs with no axe violation: the canvas, its fallback text and the HUD (#308)', async () => {
     const frames = installFrames();
     const { container } = renderView();

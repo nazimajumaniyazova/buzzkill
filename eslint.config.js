@@ -176,6 +176,12 @@ export default defineConfig([
       // The strict preset drops the rule's own allowance; the WAI-ARIA tabs pattern puts a
       // tabpanel in the Tab order so its content is reachable when it holds no control.
       'jsx-a11y/no-noninteractive-tabindex': ['error', { roles: ['tabpanel'] }],
+      // The game's canvas is an application, so a screen reader leaves browse mode on it and gives
+      // the game its keys (#369). The rule counts `application` as a non-interactive role.
+      'jsx-a11y/no-interactive-element-to-noninteractive-role': [
+        'error',
+        { canvas: ['application'] },
+      ],
     },
   },
 
