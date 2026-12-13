@@ -157,9 +157,9 @@ to 50% before the run; only the boards care about the speed.
 
 ### 9. The level's end and the queen
 
-- [ ] **Do:** clear level 1. **Hear:** "Level 1 cleared. Score: …" and a dialog "Level 1
-      cleared, Score: …." with "Next level, button". Note whether the same words are said twice,
-      once by the announcement and once by the dialog.
+- [ ] **Do:** clear level 1. **Hear:** a dialog "Level 1 cleared, Score: …." with "Next level,
+      button", said once. NVDA speaks the dialog that takes focus and drops the announcement made
+      at the same moment, "Level 1 cleared. Score: …", which has the same words (#371).
 - [ ] **Do:** Next level. **Hear:** "Level 2. Go!"
 - [ ] **On level 3**, if you get there:
   - "The Wasp Queen is here! Dodge her stings."
@@ -169,8 +169,8 @@ to 50% before the run; only the boards care about the speed.
 
 ### 10. The run's end
 
-- [ ] **Do:** lose every life. **Hear**, at once, cutting off anything else: "Game over. Score:
-      …". Then "Game over, dialog, Score: …" and "Play again, button".
+- [ ] **Do:** lose every life. **Hear:** "Game over, dialog, Score: …" and "Play again, button",
+      said once. As in step 9, the assertive "Game over. Score: …" gives way to the dialog (#371).
 - [ ] **Do:** Tab. **Hear:** "Watch the replay, button", "Back to menu, button", "Close, button".
 - [ ] If an achievement was earned: "Achievement unlocked. First swat" (or its name), once.
 - [ ] If the run could not be sent: "Run kept on this device. It goes to the boards once the
