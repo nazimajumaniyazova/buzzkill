@@ -74,6 +74,30 @@ describe('Tabs', () => {
     expect(tab('Display')).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('selects a tab before it takes focus, so a screen reader reads it once (#370)', async () => {
+    const user = userEvent.setup();
+    render(<Tabs label="Settings" items={ITEMS} />);
+    // What a screen reader would read on focus: whether the tab is selected at that moment.
+    const read: string[] = [];
+    for (const item of screen.getAllByRole('tab')) {
+      item.addEventListener('focus', () => {
+        read.push(`${item.textContent} ${item.getAttribute('aria-selected') ?? ''}`);
+      });
+    }
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}{ArrowRight}{Home}{End}{ArrowLeft}');
+
+    expect(read).toEqual([
+      'Controls true',
+      'Audio true',
+      'Display true',
+      'Controls true',
+      'Display true',
+      'Audio true',
+    ]);
+  });
+
   it('only moves focus in manual mode until Enter or Space selects', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

@@ -1,4 +1,11 @@
-import { type JSX, type KeyboardEvent, type ReactNode, useId, useRef } from 'react';
+import {
+  type JSX,
+  type KeyboardEvent,
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 import { cx } from '../../utils/cx';
 import { useControlled } from '../../utils/use-controlled';
@@ -58,8 +65,24 @@ export function Tabs<T extends string>({
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
 
-  const tabId = (item: TabItem<T>): string => `${baseId}-tab-${item.value}`;
+  // The tab the arrows selected, to focus once the render has marked it selected (#370).
+  const focusAfterSelect = useRef<T | null>(null);
+
+  const tabIdOf = (value: T): string => `${baseId}-tab-${value}`;
+  const tabId = (item: TabItem<T>): string => tabIdOf(item.value);
   const panelId = (item: TabItem<T>): string => `${baseId}-panel-${item.value}`;
+  const focusTab = (target: T): void => {
+    listRef.current?.querySelector<HTMLElement>(`[id="${tabIdOf(target)}"]`)?.focus();
+  };
+
+  // Focus comes after `aria-selected`: a tab that took focus before would be read as not
+  // selected, then read again when it became selected.
+  useLayoutEffect(() => {
+    if (focusAfterSelect.current !== null && focusAfterSelect.current === selected) {
+      focusAfterSelect.current = null;
+      focusTab(selected);
+    }
+  });
 
   // On the tab buttons rather than the list: the strict a11y lint rules accept key handlers on
   // interactive elements, and the key bubbles from the focused tab anyway.
@@ -92,9 +115,11 @@ export function Tabs<T extends string>({
     if (target === undefined) {
       return;
     }
-    listRef.current?.querySelector<HTMLElement>(`[id="${tabId(target)}"]`)?.focus();
-    if (activation === 'automatic') {
+    if (activation === 'automatic' && target.value !== selected) {
+      focusAfterSelect.current = target.value;
       setSelected(target.value);
+    } else {
+      focusTab(target.value);
     }
   };
 
