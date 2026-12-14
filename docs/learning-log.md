@@ -520,9 +520,10 @@ are the owner's; the STAR draft below is facts gathered from the pull requests a
 _The stage ran from 2026-12-03 to 2026-12-07: 9 pull requests (#317 to #326), with release 0.48.0
 waiting in its pull request, and the Vitest tests of the repository grew from 1890 to 1937, with
 three new end-to-end specs (axe, the keyboard, reflow) and a new pgTAP check. #309, the pass with
-NVDA, waits for the owner: its checklist is in `docs/accessibility/screen-reader.md`. The three
-answers are the owner's; the STAR drafts below are facts gathered from the pull requests,
-`docs/threat-model.md` and ADR-0019._
+NVDA, waited for the owner: its checklist is in `docs/accessibility/screen-reader.md`. The owner
+played it from 2026-12-12 to 2026-12-14; its three findings went into #372, #374 and #375, released
+in v1.0.1, and #376 recorded the passes. The three answers are the owner's; the STAR drafts below
+are facts gathered from the pull requests, `docs/threat-model.md` and ADR-0019._
 
 ### What did I learn?
 
@@ -560,6 +561,30 @@ answers are the owner's; the STAR drafts below are facts gathered from the pull 
   document cannot drift from the code without a red check. Four risks stay accepted and are left
   to the owner: a copied public replay, the CPU a refused run costs, the unlocks and achievements
   the client keeps, and GitHub's secret scanning, a setting of the repository.
+
+#### The game every tool passed, and no screen reader could play (#309, #372)
+
+- **Situation:** Stage 10 left the game green on every automated check: axe at WCAG 2.2 AA on
+  every screen, Lighthouse's accessibility score of 1, and a run played from the keyboard alone in
+  the end-to-end tests. Nobody had played it with a screen reader yet.
+- **Task:** Play the whole game with NVDA from the checklist (#326), and fix or record every
+  finding.
+- **Action:** The first pass, on v1.0.0 with NVDA 2026.3.2 in Chrome 158, found three things:
+  - The hero neither moved nor shot. Focus was on the game's `main` region, which is not
+    interactive, so NVDA stayed in browse mode and took the keys: D said "no next landmark" 19
+    times, and the run ended at 0. The keyboard tests send keys straight to the page, so they
+    could not see it. The canvas became an application with a name, and focus moves to it, so
+    NVDA hands the keys over by itself. The end-to-end test now also checks that focus returns to
+    the game after the pause (#372).
+  - Each settings tab was read twice, because the arrows focused a tab before selecting it. The
+    tab is now selected first and focused in a layout effect, and a test records `aria-selected`
+    at the moment of focus (#374).
+  - NVDA dropped "Game over. Score: …" under the dialog that opens with it. The dialog says the
+    same words, so both stay, with the reason in the documents (#375).
+- **Result:** v1.0.1 shipped both fixes two days after the first pass. The third pass, on v1.0.1,
+  passed every step of the checklist, and its table and `docs/architecture.md` record the reader,
+  the browser and the dates (#376). VoiceOver, Firefox and the Russian dictionary are still
+  untested with a reader.
 
 #### A strict content security policy in a meta tag (#314, ADR-0019)
 

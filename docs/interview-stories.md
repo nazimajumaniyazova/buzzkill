@@ -136,7 +136,8 @@ _Draft._ ADR-0005, ADR-0020; #323, #342, #354.
 
 ## 6. Accessibility a game can test
 
-_Draft._ Stage 10 and ADR-0014; #317, #321, #322, #323, #324, #326.
+_Draft._ Stage 10 and ADR-0014; #317, #321, #322, #323, #324, #326, and the NVDA pass: #372, #374,
+#376.
 
 - **Situation:** A canvas game is easy to make unusable: nothing in it is a control, color carries
   meaning, and focus falls back to the page when a screen changes.
@@ -153,9 +154,15 @@ _Draft._ Stage 10 and ADR-0014; #317, #321, #322, #323, #324, #326.
     gains stripes, and the help names each power-up by its shape (#324).
   - A checklist of what NVDA should say at every step, for a pass by hand (#326), and a game speed
     of 100, 75 or 50 % that leaves the simulation untouched (ADR-0014).
+  - The pass with NVDA, after all of that was green: the hero neither moved nor shot. Focus was on
+    the game's region, so NVDA stayed in browse mode and took the keys, and no tool plays browse
+    mode. The canvas became an application, where NVDA hands the keys over by itself (#372), and
+    a tab read twice was selected before its focus (#374).
 - **Result:** Lighthouse asserts an accessibility score of 1 on every preview. Three new
   end-to-end specs (axe, the keyboard, reflow) run in CI, so a regression fails a pull request
-  instead of reaching a player. The pass with NVDA itself still waits for the owner (#309).
+  instead of reaching a player. The third pass with NVDA, on v1.0.1, passed every step of the
+  checklist (#376). The lesson: tools check what a page declares, and only a reader shows what a
+  player hears.
 
 ## 7. A pause lost in the first frames
 
