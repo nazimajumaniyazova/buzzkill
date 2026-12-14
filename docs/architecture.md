@@ -405,7 +405,13 @@ more time (#114).
 - **Played with a screen reader (#309).** Tools find what a page declares, not what a player
   hears. [`docs/accessibility/screen-reader.md`](accessibility/screen-reader.md) is the checklist
   of a pass with NVDA: each screen, what to do and what the reader should say. Its table records
-  each pass, with the reader, the browser and the date.
+  each pass, with the reader, the browser and the date. The owner played it with NVDA 2026.3.2 in
+  Chrome 158 on Windows 11, in English, three times from 2026-12-12 to 2026-12-14. The first pass
+  found that the game took no keys until NVDA left browse mode by hand (#369) and that each
+  settings tab was read twice (#370), both fixed in v1.0.1. It also found that NVDA drops an
+  announcement under a dialog that says the same words (#371), kept as the announcements above
+  say. The third pass, on v1.0.1, passed every step. VoiceOver, Firefox and the Russian
+  dictionary have not been played with a reader yet.
 
 ### Loading on demand
 
