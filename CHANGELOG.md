@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v1.0.0...v1.0.1) (2026-12-14)
+
+
+### Bug fixes
+
+* **ui:** select a tab before it takes focus, so it is read once ([#374](https://github.com/nazimajumaniyazova/buzzkill/issues/374)) ([a0bd7d0](https://github.com/nazimajumaniyazova/buzzkill/commit/a0bd7d0edc3c14d9c8707138206cccab5d413b8e)), closes [#370](https://github.com/nazimajumaniyazova/buzzkill/issues/370)
+* **web:** make the game an application so NVDA gives it the keys ([#372](https://github.com/nazimajumaniyazova/buzzkill/issues/372)) ([2994e3b](https://github.com/nazimajumaniyazova/buzzkill/commit/2994e3b5c1e8d4d72ceff350ca56c443227e35a0)), closes [#369](https://github.com/nazimajumaniyazova/buzzkill/issues/369)
+
 ## [1.0.0](https://github.com/nazimajumaniyazova/buzzkill/compare/v0.47.5...v1.0.0) (2026-12-11)
 
 
