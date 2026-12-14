@@ -346,7 +346,11 @@ more time (#114).
   polite one and an assertive one, so a region never appears together with its text. During a run,
   `announceRun` reads the HUD the game pushes and says the start of the level, each life lost and
   a level complete politely, and game over at once. It renders nothing itself: only the regions do,
-  together with the HUD value that changed, so the render budget of the HUD holds.
+  together with the HUD value that changed, so the render budget of the HUD holds. With NVDA, the
+  dialog of a cleared level or of game over takes focus at the same moment, and NVDA speaks the
+  dialog instead of the announcement. Both stay (#371): the dialog's name and description carry
+  the same words, so nothing is lost, and the announcement still speaks for a reader that does not
+  drop it. A pass with VoiceOver would show whether one says both.
 - **Motion.** The setting is the system's `prefers-reduced-motion`, reduced or full. The shell
   puts it on the root element as `data-motion`, and the design system's motion tokens drop to zero
   under reduced motion, or under the system's preference unless the player chose full. The
