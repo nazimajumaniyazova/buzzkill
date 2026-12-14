@@ -226,5 +226,10 @@ into the table below and into `docs/architecture.md`.
 
 ## Passes
 
-| Date | Reader | Browser | Language | Findings |
-| ---- | ------ | ------- | -------- | -------- |
+Each pass ran on Windows 11 (build 26300) with NVDA's default settings, by the owner.
+
+| Date       | Reader        | Browser    | Language | Findings                                                                                                                                                         |
+| ---------- | ------------- | ---------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | NVDA 2026.3.2 | Chrome 158 | English  | Steps 1, 2, 4, 6, 7, 8 and 10 on v1.0.0. #369: the game took no keys in browse mode. #370: each settings tab read twice. #371: announcements lost under dialogs. |
+| 2026-12-13 | NVDA 2026.3.2 | Chrome 158 | English  | Steps 4, 7, 9 and 13 on the preview of #372, which fixes #369. #370 still there.                                                                                 |
+| 2026-12-14 | NVDA 2026.3.2 | Chrome 158 | English  | Every step on v1.0.1, which fixes #369 and #370, with #371 kept as documented. No new findings.                                                                  |
