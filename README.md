@@ -1,8 +1,11 @@
 # Buzzkill
 
-<!-- The owner records a gameplay GIF to stand here; until then, a still of a run at night. -->
+<!-- The Wasp Queen on level 3 of a golden replay; with reduced motion, a still from the same fight. -->
 
-![A run at night: the jetpack hero fires at a swarm of insects over the city, an insect explodes, and a power-up floats by](docs/images/gameplay-night.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/gameplay-queen-still.webp">
+  <img src="docs/images/gameplay-queen.webp" width="640" alt="A run at night: Julie, the jetpack hero, fires at the Wasp Queen over the city. The queen's bar drains and turns red and striped as she rages, and she explodes.">
+</picture>
 
 A side-scrolling Canvas shooter in TypeScript. Defend the city from an alien insect swarm, day and
 night.
