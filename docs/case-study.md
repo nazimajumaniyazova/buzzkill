@@ -268,6 +268,16 @@ as color, since protanopia and deuteranopia turned it olive on olive ([#324]). A
 or 50 % changes the clock, not the simulation, so the golden replays did not move
 ([ADR-0014][adr-0014]).
 
+All of that passed, and a player with a screen reader still could not play. In the first pass with
+NVDA, by hand from its [checklist](accessibility/screen-reader.md), the hero neither moved nor
+shot. Focus landed on the game's region, which is not interactive, so NVDA stayed in browse mode
+and took the keys for itself. The keyboard tests send keys straight to the page, and no tool plays
+a screen reader's browse mode. The canvas became an application, where NVDA hands the keys to the
+page by itself ([#372]). The same pass found each settings tab read twice, focused before it was
+selected ([#374]). It also found that NVDA drops an announcement under a dialog that says the same
+words, which stays as it is ([#375]). The third pass, on v1.0.1, passed every step
+([checklist](accessibility/screen-reader.md#passes)).
+
 ## 8. Tests
 
 | Layer             | What                                                                |
@@ -286,8 +296,7 @@ names no test.
 
 ## What is left
 
-- A pass of the game with NVDA, by hand, following its
-  [checklist](accessibility/screen-reader.md).
+- A pass with VoiceOver and in Firefox; the passes so far used NVDA in Chrome, in English.
 - Production errors and vitals: Sentry and Umami are wired in the code and wait for their
   accounts ([ADR-0021][adr-0021]).
 
@@ -331,3 +340,6 @@ names no test.
 [#322]: https://github.com/nazimajumaniyazova/buzzkill/pull/322
 [#323]: https://github.com/nazimajumaniyazova/buzzkill/pull/323
 [#324]: https://github.com/nazimajumaniyazova/buzzkill/pull/324
+[#372]: https://github.com/nazimajumaniyazova/buzzkill/pull/372
+[#374]: https://github.com/nazimajumaniyazova/buzzkill/pull/374
+[#375]: https://github.com/nazimajumaniyazova/buzzkill/pull/375

@@ -30,8 +30,8 @@ monorepo with a deterministic simulation, a design system and a backend that che
 - **A daily challenge:** the same run for everyone that day.
 - **Leaderboards you cannot fake.** The server plays every submitted run again from its inputs
   before it accepts the score. Every run on a board can be watched as a replay, from its own link.
-- **Accessible:** the whole game with the keyboard alone, announcements for screen readers,
-  reduced motion, forced colors, and cues that never rely on color alone.
+- **Accessible:** the whole game with the keyboard alone, played through with the NVDA screen
+  reader, reduced motion, forced colors, and cues that never rely on color alone.
 - **Keyboard, touch and gamepad,** with keys you can rebind, in English and Russian.
 - **Installable,** and playable offline after the first visit.
 
