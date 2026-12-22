@@ -37,6 +37,7 @@
     "jsdom": "catalog:",
     "playwright": "catalog:",
     "react-dom": "catalog:",
+    "remark-gfm": "catalog:",
     "storybook": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
