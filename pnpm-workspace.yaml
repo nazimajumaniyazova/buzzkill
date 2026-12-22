@@ -61,11 +61,12 @@ catalog:
   '@storybook/addon-docs': ^10.6.6
   '@storybook/addon-vitest': ^10.6.6
   eslint-plugin-storybook: ^10.6.6
-  # Markdown tables in the MDX pages, which MDX does not parse on its own
-  remark-gfm: ^4.0.1
   '@vitest/browser': ^5.1.0
   '@vitest/browser-playwright': ^5.1.0
   playwright: ^1.65.0
+  # The Storybook docs addon's MDX parses CommonMark alone; this adds the markdown tables of the
+  # Accessibility page (#356)
+  remark-gfm: ^4.0.1
   # End-to-end tests of the built app (#153); the same release as `playwright`, so CI installs
   # one Chromium for both
   '@playwright/test': ^1.65.0
