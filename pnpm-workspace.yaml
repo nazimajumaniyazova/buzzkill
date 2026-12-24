@@ -64,6 +64,9 @@ catalog:
   '@vitest/browser': ^5.1.0
   '@vitest/browser-playwright': ^5.1.0
   playwright: ^1.65.0
+  # The Storybook docs addon's MDX parses CommonMark alone; this adds the markdown tables of the
+  # Accessibility page (#356)
+  remark-gfm: ^4.0.1
   # End-to-end tests of the built app (#153); the same release as `playwright`, so CI installs
   # one Chromium for both
   '@playwright/test': ^1.65.0
