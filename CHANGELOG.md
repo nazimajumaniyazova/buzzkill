@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/nazimajumaniyazova/buzzkill/compare/v1.0.1...v1.0.2) (2026-12-24)
+
+
+### Bug fixes
+
+* **repo:** wait for the game's Vercel status, renamed by a 2nd project ([#382](https://github.com/nazimajumaniyazova/buzzkill/issues/382)) ([f5092a3](https://github.com/nazimajumaniyazova/buzzkill/commit/f5092a3fa0765f8ab60c6e291e62e0eb84e33886)), closes [#381](https://github.com/nazimajumaniyazova/buzzkill/issues/381)
+* **ui:** render the markdown tables of the Storybook pages ([#380](https://github.com/nazimajumaniyazova/buzzkill/issues/380)) ([9b9633c](https://github.com/nazimajumaniyazova/buzzkill/commit/9b9633ca9c58e2545bd630de8d701c3dc959d25a)), closes [#356](https://github.com/nazimajumaniyazova/buzzkill/issues/356)
+
 ## [1.0.1](https://github.com/nazimajumaniyazova/buzzkill/compare/v1.0.0...v1.0.1) (2026-12-14)
 
 
