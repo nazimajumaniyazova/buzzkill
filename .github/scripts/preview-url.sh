@@ -3,11 +3,15 @@
 # $GITHUB_OUTPUT as `url` (#286). Vercel reports a preview only through the commit's status, whose
 # link is its dashboard. The preview's own address is in Vercel's comment on the pull request, and
 # sometimes in the summary of its "Vercel Preview Comments" check, which does not always carry it.
+# With a second project in the repository, the Storybook (#356), Vercel names each project's status
+# after it, with an en dash (#381).
 set -euo pipefail
+
+status="Vercel – buzzkill"
 
 for _ in $(seq 1 60); do
   state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/status" \
-    --jq '[.statuses[] | select(.context == "Vercel")][0].state // ""')
+    --jq "[.statuses[] | select(.context == \"$status\")][0].state // \"\"")
   case "$state" in
     success)
       host=$(
