@@ -121,9 +121,8 @@ drawer, so the update is the difference; the panel writes its numbers four times
 - **The Core Web Vitals.** Google's thresholds of "good". LCP and CLS come from Lighthouse's
   mobile run of the start page. INP needs real interactions, so the lab checks Total Blocking Time
   instead, under the same 200 ms, and INP is read by hand from the Performance panel while playing.
-  Production measures all three on the players' devices (#333).
-  The game collects no field data of the Core Web Vitals: Umami counts plays, not timings
-  (ADR-0019).
+  Production measures all three on the players' devices and sends them to Umami (ADR-0021,
+  #333); [From production](#from-production-333) says where to read them.
 - **No allocations.** After warm-up, a frame of the game makes no objects, so the garbage
   collector has as little as can be to pause for. JavaScript cannot promise none at all: V8 boxes
   some numbers on the heap by itself, which the budget leaves to it (#280).
@@ -447,7 +446,8 @@ The first week of production against the budgets:
 | INP    | 200 ms | —                     | —                | —          |
 | CLS    | 0.1    | —                     | —                | —          |
 
-Empty until Umami's account exists and production has counted a week (CONTRIBUTING.md, step 5).
+Production's build carries Umami's website id, as checked on 2026-12-25. The table stays empty until
+production has counted a week and the owner has exported the data.
 
 ## Size limits
 
